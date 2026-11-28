@@ -1,0 +1,187 @@
+var WDN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var WDORDER=[6,0,1,2,3,4,5];
+var GOALS={muscle:'تضخيم عضلات',fat:'تنشيف / حرق دهون',strength:'قوة',fit:'لياقة وثبات'};
+var LVN={1:'مبتدئ',2:'متوسط',3:'متقدم'};
+var SYS={full:'جسم كامل',ul:'علوي / سفلي',ppl:'دفع / سحب / رجل',pplul:'مختلط 5 أيام',bro:'عضلة لكل يوم'};
+var TPL={
+full:[{n:'جسم كامل أ',m:['chest','back','quads','shoulders','abs']},{n:'جسم كامل ب',m:['back','chest','hams','shoulders','triceps']},{n:'جسم كامل ج',m:['quads','chest','back','biceps','calves']}],
+ul:[{n:'علوي',m:['chest','back','shoulders','biceps','triceps']},{n:'سفلي',m:['quads','hams','glutes','calves','abs']}],
+ppl:[{n:'دفع',m:['chest','shoulders','triceps']},{n:'سحب',m:['back','biceps','abs']},{n:'رجل',m:['quads','hams','glutes','calves']}],
+pplul:[{n:'دفع',m:['chest','shoulders','triceps']},{n:'سحب',m:['back','biceps','abs']},{n:'رجل',m:['quads','hams','glutes','calves']},{n:'علوي',m:['chest','back','shoulders','biceps','triceps']},{n:'سفلي',m:['quads','hams','glutes','calves','abs']}],
+bro:[{n:'صدر وتراي',m:['chest','triceps']},{n:'ضهر وباي',m:['back','biceps']},{n:'رجل',m:['quads','hams','calves']},{n:'أكتاف وبطن',m:['shoulders','abs']},{n:'ذراعين وبطن',m:['biceps','triceps','abs']}]
+};
+var S;
+function def(){return {p:{name:'',sex:'m',age:16,h:170,w:65,goal:'muscle',lv:1,eq:'gym',days:[6,1,3],gym:true,sports:[],routine:'',m:{},sys:'',fav:{}},plan:null,diet:null,logs:[],sets:{},weights:[],meas:[],set:{theme:'dark',rem:{on:false,h:17,m:0}}}}
+function load(){try{var s=JSON.parse(localStorage.getItem('gymapp1'));if(s&&s.p){var d=def();for(var k in d){if(!(k in s))s[k]=d[k]}return s}}catch(e){}return def()}
+function save(){try{localStorage.setItem('gymapp1',JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function toast(t){var e=$('toast');e.textContent=t;e.className='show';setTimeout(function(){e.className=''},2200)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function vid(q){var u='https://www.youtube.com/results?search_query='+encodeURIComponent(q);if(window.Android&&Android.openUrl){Android.openUrl(u)}else{window.open(u,'_blank')}}
+function vidEx(id){var e=EXI[id];vid(e.ar+' شرح '+e.en+' proper form')}
+function vidQ(q){vid(q)}
+/* modal */
+function modal(h){$('modal').innerHTML='<div class="mbox">'+h+'</div>';$('modal').style.display='flex'}
+function closeModal(){$('modal').style.display='none';$('modal').innerHTML=''}
+/* systems */
+function suggestions(n,lv){var r;if(n<=2)r=['full'];else if(n==3)r=lv==1?['full','ppl']:['ppl','full'];else if(n==4)r=['ul','ppl','full'];else if(n==5)r=['pplul','bro'];else r=['ppl','pplul'];return r}
+function gymDayCount(p){var D=p.days.length;if(!p.sports.length)return p.gym?D:0;if(!p.gym)return 0;return D-Math.min(p.sports.length,Math.floor(D/2))}
+/* plan generation */
+function pickEx(m,k,v,p){var l=EX.filter(function(e){return e[3]==m&&(p.eq=='gym'||e[4]=='home')&&e[5]<=p.lv});if(!l.length)l=EX.filter(function(e){return e[3]==m&&(p.eq=='gym'||e[4]=='home')});l=l.slice().sort(function(a,b){return b[6]-a[6]});var r=[],st=l.length?(v*k)%l.length:0;for(var i=0;i<Math.min(k,l.length);i++)r.push(l[(st+i)%l.length]);return r}
+function mkItem(e,p){var comp=e[6],g=p.goal,isT=(e[0]=='plank'),sets=p.lv==3?4:(p.lv==2&&comp?4:3),reps;
+ if(e[3]=='cardio'){return {id:e[0],ar:e[1],en:e[2],sets:1,reps:'15 دقيقة',rest:0,m:'cardio'}}
+ if(isT)reps='30-45 ثانية';else if(e[3]=='abs')reps='15-20';else if(e[3]=='calves')reps='15-20';
+ else if(g=='fat')reps='12-15';else if(g=='strength')reps=comp?'4-6':'8-10';else if(g=='fit')reps='10-12';else reps=comp?'6-10':'10-12';
+ if(g=='strength'&&comp&&e[3]!='abs'&&e[3]!='calves')sets=Math.max(sets,4);
+ return {id:e[0],ar:e[1],en:e[2],sets:sets,reps:reps,rest:(g=='strength'&&comp)?150:(comp?100:70),m:e[3]}}
+function genPlan(){var p=S.p,D=p.days.slice().sort(function(a,b){return WDORDER.indexOf(a)-WDORDER.indexOf(b)});var nG=gymDayCount(p),nS=D.length-nG;
+ var sg=suggestions(Math.max(nG,1),p.lv);if(sg.indexOf(p.sys)<0)p.sys=sg[0];
+ var sportDays={};if(nS>0){for(var i=0;i<nS;i++){sportDays[D.length-1-i*2<0?i:D.length-1-i*2]=true}var cnt=0;for(var k in sportDays)cnt++;var q=0;while(cnt<nS){if(!sportDays[q]){sportDays[q]=true;cnt++}q++}}
+ var days=[],gi=0,si=0,tp=TPL[p.sys],target=p.lv==1?5:(p.lv==2?6:7);
+ D.forEach(function(wd,idx){
+  var isSport=nS>0&&(sportDays[idx]||(!p.gym));
+  if(isSport){var key=p.sports[si%p.sports.length];si++;var sp=SPORTS[key];var cnt2=p.lv==1?3:(p.lv==2?4:5);var items=sp.d.slice(0,Math.min(sp.d.length,cnt2)).map(function(d){return {id:'',ar:d[0],en:d[1],sets:1,reps:d[2],rest:0,m:'sport',sp:1}});days.push({wd:wd,type:'sport',name:sp.e+' '+sp.n,items:items})}
+  else{var t=tp[gi%tp.length];var v=Math.floor(gi/tp.length)+gi;gi++;var per=Math.max(1,Math.min(3,Math.round(target/t.m.length)));var items=[];
+   t.m.forEach(function(m){var k=per;if(m=='abs'||m=='calves')k=Math.min(k,2);if(m=='abs'&&t.m.length>=5)k=1;pickEx(m,k,v,p).forEach(function(e){items.push(mkItem(e,p))})});
+   if(p.goal=='fat'){var c=pickEx('cardio',1,gi,p)[0];if(c)items.push(mkItem(c,p))}
+   days.push({wd:wd,type:'gym',name:t.n,items:items})}});
+ S.plan={sys:p.sys,days:days,at:today()};save()}
+/* diet */
+function calc(){var p=S.p,w=+p.w||60,h=+p.h||165,a=+p.age||16;var bmr=10*w+6.25*h-5*a+(p.sex=='f'?-161:5);var n=p.days.length;var af=n==0?1.2:(n<=2?1.375:(n<=4?1.55:1.725));var tdee=bmr*af;var adj={muscle:300,fat:-500,strength:150,fit:0}[p.goal];var kcal=Math.round((tdee+adj)/10)*10;var pk={muscle:1.8,fat:2.0,strength:1.8,fit:1.6}[p.goal];var pr=Math.round(w*pk);var fat=Math.round(kcal*0.25/9);var carb=Math.max(0,Math.round((kcal-pr*4-fat*9)/4));var bmi=w/Math.pow(h/100,2);return {bmr:Math.round(bmr),tdee:Math.round(tdee),kcal:kcal,p:pr,c:carb,f:fat,water:Math.round(w*0.035*10)/10,bmi:Math.round(bmi*10)/10}}
+function pickFood(pool){var fav=S.p.fav;var ok=pool.filter(function(f){return fav[f]!=-1});if(!ok.length)ok=pool;for(var i=0;i<ok.length;i++)if(fav[ok[i]]==1)return ok[i];return ok[0]}
+function isCount(f){var u=FOODS[f][1];return ['بيضة','حبة','شريحة','رغيف صغير','علبة','علبة مصفاة'].indexOf(u)>=0}
+function snapQ(f,q){if(isCount(f))return Math.min(8,Math.max(1,Math.round(q)));return Math.min(6,Math.max(0.5,Math.round(q*2)/2))}
+function genDiet(){var c=calc(),used={};
+ var meals=SLOTS.map(function(sl,si){var items=sl.parts.map(function(pool){var id=pickFood(pool);return {f:id,q:(id=='egg'?2:1)}});return {n:sl.n,e:sl.e,items:items}});
+ var all=[];meals.forEach(function(m){m.items.forEach(function(i){var f=FOODS[i.f];i.role=(f[3]*4/f[2]>=0.3)?'P':'C';all.push(i)})});
+ var Kp=0,Pp=0,Kc=0,Pc=0;all.forEach(function(i){var f=FOODS[i.f];if(i.role=='P'){Kp+=f[2]*i.q;Pp+=f[3]*i.q}else{Kc+=f[2]*i.q;Pc+=f[3]*i.q}});
+ // solve fp*Kp+fc*Kc=kcal ; fp*Pp+fc*Pc=protein
+ var det=Kp*Pc-Kc*Pp,fp=1,fc=1;if(Math.abs(det)>1e-6){fp=(c.kcal*Pc-Kc*c.p)/det;fc=(Kp*c.p-c.kcal*Pp)/det}
+ if(!(fp>0.3&&fc>0.3)){fp=Math.max(0.4,Math.min(3,fp||1));fc=Math.max(0.4,Math.min(3,fc||1));var k0=fp*Kp+fc*Kc,sc=c.kcal/k0;fp*=sc;fc*=sc}
+ all.forEach(function(i){i.q=snapQ(i.f,i.q*(i.role=='P'?fp:fc))});
+ meals.forEach(function(m,si){if(si==0||si==2||si==4){m.items.forEach(function(i){if(i.role=='P'&&i.q<(i.f=='egg'?2:1))i.q=(i.f=='egg'?2:1)})}});
+ function tk(){var k=0,p=0;all.forEach(function(i){k+=FOODS[i.f][2]*i.q;p+=FOODS[i.f][3]*i.q});return {k:k,p:p}}
+ for(var n=0;n<40;n++){var t=tk(),d=c.kcal-t.k;if(Math.abs(d)<=c.kcal*0.04)break;var cand=all.filter(function(i){return i.role=='C'});if(!cand.length)cand=all;var step=function(i){return isCount(i.f)?1:0.5};
+  if(d>0){cand.sort(function(a,b){return a.q*FOODS[a.f][2]-b.q*FOODS[b.f][2]});var x=cand[0];if(x.q+step(x)>(isCount(x.f)?8:6))break;x.q+=step(x)}
+  else{cand.sort(function(a,b){return b.q*FOODS[b.f][2]-a.q*FOODS[a.f][2]});var y=cand[0];if(y.q-step(y)<(isCount(y.f)?1:0.5))break;y.q-=step(y)}}
+ meals.forEach(function(m){m.items.forEach(function(i){delete i.role})});
+ S.diet={meals:meals,t:c};save()}
+function fq(q){return (q%1?q.toFixed(1):q)}
+function mealTotals(){var t={k:0,p:0,c:0,f:0};if(!S.diet)return t;S.diet.meals.forEach(function(m){m.items.forEach(function(i){var f=FOODS[i.f];t.k+=f[2]*i.q;t.p+=f[3]*i.q;t.c+=f[4]*i.q;t.f+=f[5]*i.q})});return t}
+/* tabs */
+var TAB='me';
+function go(t){TAB=t;['me','plan','food','prog','lib'].forEach(function(x){$('n_'+x).className=x==t?'on':''});render();window.scrollTo(0,0)}
+function render(){var f={me:rMe,plan:rPlan,food:rFood,prog:rProg,lib:rLib}[TAB];$('view').innerHTML=f()}
+function chip(on,fn,txt){return '<span class="chip'+(on?' on':'')+'" onclick="'+fn+'">'+txt+'</span>'}
+/* ME */
+function rMe(){var p=S.p,h='<h2>بياناتي</h2><div class="card">';
+ h+='<label>الاسم</label><input id="f_name" value="'+esc(p.name)+'" placeholder="حودا">';
+ h+='<label>النوع</label><div>'+chip(p.sex=='m',"setP('sex','m')",'ذكر')+chip(p.sex=='f',"setP('sex','f')",'أنثى')+'</div>';
+ h+='<div class="row3"><div><label>السن</label><input id="f_age" type="number" value="'+p.age+'"></div><div><label>الطول (سم)</label><input id="f_h" type="number" value="'+p.h+'"></div><div><label>الوزن (كجم)</label><input id="f_w" type="number" step="0.1" value="'+p.w+'"></div></div></div>';
+ h+='<div class="card"><label>قياسات الجسم (سم) - اختياري</label><div class="row3">';[['chest','الصدر'],['waist','الوسط'],['hips','الحوض'],['arm','الذراع'],['thigh','الفخذ'],['neck','الرقبة']].forEach(function(x){h+='<div><label>'+x[1]+'</label><input id="m_'+x[0]+'" type="number" step="0.1" value="'+(p.m[x[0]]||'')+'"></div>'});h+='</div></div>';
+ h+='<div class="card"><label>هدفك</label><div>';for(var g in GOALS)h+=chip(p.goal==g,"setP('goal','"+g+"')",GOALS[g]);h+='</div><label>مستواك</label><div>';for(var l=1;l<=3;l++)h+=chip(p.lv==l,"setP('lv',"+l+")",LVN[l]);h+='</div><label>بتتمرن فين؟</label><div>'+chip(p.eq=='gym',"setP('eq','gym')",'في الجيم')+chip(p.eq=='home',"setP('eq','home')",'في البيت')+'</div></div>';
+ h+='<div class="card"><label>أيام التمرين في الأسبوع ('+p.days.length+' أيام)</label><div>';WDORDER.forEach(function(d){h+=chip(p.days.indexOf(d)>=0,'togDay('+d+')',WDN[d])});h+='</div>';
+ h+='<label>بتمارس إيه؟ (تقدر تختار أكتر من واحد)</label><div>'+chip(p.gym,'togGym()','🏋️ حديد / جيم');for(var k in SPORTS)h+=chip(p.sports.indexOf(k)>=0,"togSport('"+k+"')",SPORTS[k].e+' '+SPORTS[k].n);h+='</div></div>';
+ var nG=gymDayCount(p),sg=suggestions(Math.max(nG,1),p.lv);if(sg.indexOf(p.sys)<0)p.sys=sg[0];
+ if(nG>0){h+='<div class="card"><label>أنظمة تمرين مناسبة لـ '+nG+' أيام حديد ومستوى '+LVN[p.lv]+'</label><div>';sg.forEach(function(s,i){h+=chip(p.sys==s,"setP('sys','"+s+"')",SYS[s]+(i==0?' ⭐ الأنسب':''))});h+='</div></div>'}
+ h+='<div class="card"><label>نظام تمرينك الحالي (اكتبه لو عايز)</label><textarea id="f_routine" rows="2" placeholder="مثلا: 3 أيام صدر وضهر ورجل...">'+esc(p.routine)+'</textarea></div>';
+ h+='<div class="card"><label>أكلاتك: دوس مرة = مفضلة ⭐ ، مرتين = مش بحبها 🚫</label><div>';for(var f in FOODS){var s=p.fav[f]||0;h+='<span class="chip'+(s==1?' on':'')+(s==-1?' bad':'')+'" onclick="togFav(\''+f+'\')">'+(s==1?'⭐ ':(s==-1?'🚫 ':''))+FOODS[f][0]+'</span>'}h+='</div></div>';
+ h+='<button class="big" onclick="saveMe(true)">✅ احفظ واعمل الجدول والنظام الغذائي</button><button class="sec" onclick="saveMe(false)">احفظ بياناتي بس</button>';
+ h+='<h2>الإعدادات</h2><div class="card"><div>'+chip(S.set.theme=='dark',"setTheme('dark')",'🌙 ليلي')+chip(S.set.theme=='light',"setTheme('light')",'☀️ نهاري')+'</div>';
+ var r=S.set.rem;h+='<label>تذكير بميعاد التمرين (في أيام تمرينك)</label><div class="row2"><input id="r_t" type="time" value="'+('0'+r.h).slice(-2)+':'+('0'+r.m).slice(-2)+'"><button class="sec" onclick="setRem()">'+(r.on?'تحديث التذكير':'فعّل التذكير')+'</button></div>'+(window.Android?'':'<div class="hint">⚠️ التذكير بالإشعارات بيشتغل في نسخة الأندرويد بس. على الآيفون افتح التطبيق في ميعاد تمرينك.</div>')+(r.on?'<button class="sec" onclick="offRem()">🔕 ألغي التذكير</button><div class="hint">التذكير شغال الساعة '+('0'+r.h).slice(-2)+':'+('0'+r.m).slice(-2)+'</div>':'')+'</div>';
+ h+='<button class="sec" onclick="resetAll()">🗑 مسح كل البيانات</button><div class="hint">كل بياناتك محفوظة على موبايلك بس، والتطبيق شغال بدون نت (النت بس لفتح فيديوهات الشرح).</div>';return h}
+function readMe(){var p=S.p;var g=function(i){var e=$(i);return e?e.value:null};if($('f_name')){p.name=g('f_name');p.age=+g('f_age')||p.age;p.h=+g('f_h')||p.h;p.w=+g('f_w')||p.w;p.routine=g('f_routine');['chest','waist','hips','arm','thigh','neck'].forEach(function(k){var v=+g('m_'+k);if(v)p.m[k]=v;else delete p.m[k]})}}
+function setP(k,v){readMe();S.p[k]=v;save();render()}
+function togDay(d){readMe();var a=S.p.days,i=a.indexOf(d);if(i>=0)a.splice(i,1);else a.push(d);save();render()}
+function togGym(){readMe();S.p.gym=!S.p.gym;save();render()}
+function togSport(k){readMe();var a=S.p.sports,i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);save();render()}
+function togFav(f){readMe();var s=S.p.fav[f]||0;s=s==0?1:(s==1?-1:0);if(s)S.p.fav[f]=s;else delete S.p.fav[f];save();render()}
+function saveMe(gen){readMe();var p=S.p;if(!p.days.length){toast('اختار يوم تمرين واحد على الأقل');return}if(!p.gym&&!p.sports.length)p.gym=true;
+ var lastW=S.weights.length?S.weights[S.weights.length-1]:null;if(!lastW||lastW.d!=today()||lastW.w!=p.w){if(!lastW||lastW.w!=p.w||lastW.d!=today())addW(p.w,true)}
+ save();if(gen){genPlan();genDiet();toast('تم عمل الجدول والنظام الغذائي ✅');go('plan')}else{toast('اتحفظت ✅')}}
+function addW(w,silent){S.weights=S.weights.filter(function(x){return x.d!=today()});S.weights.push({d:today(),w:+w});S.weights.sort(function(a,b){return a.d<b.d?-1:1});save()}
+function setTheme(t){readMe();S.set.theme=t;save();applyTheme();render()}
+function applyTheme(){document.body.className=S.set.theme=='light'?'light':''}
+function resetAll(){modal('<h3>متأكد؟</h3><p>هيتمسح كل حاجة (بياناتك والجدول والتسجيلات).</p><button class="big" onclick="doReset()">أيوه امسح</button><button class="sec" onclick="closeModal()">لا</button>')}
+function doReset(){localStorage.removeItem('gymapp1');S=load();applyTheme();if(window.Android&&Android.cancelReminder)Android.cancelReminder();closeModal();go('me')}
+function setRem(){readMe();var t=($('r_t').value||'17:00').split(':');S.set.rem={on:true,h:+t[0],m:+t[1]};save();pushRem();toast(window.Android?'اتفعّل التذكير ✅':'اتحفظ الميعاد (الإشعارات مش مدعومة على الآيفون)');render()}
+function offRem(){readMe();S.set.rem.on=false;save();if(window.Android&&Android.cancelReminder)Android.cancelReminder();render()}
+function pushRem(){var r=S.set.rem;if(!r.on||!window.Android||!Android.setReminder)return;var days=S.plan?S.plan.days.map(function(d){return d.wd+1}).join(','):S.p.days.map(function(d){return d+1}).join(',');Android.setReminder(r.h,r.m,days,'وقت التمرين 💪 '+(S.p.name||'يلا'))}
+/* PLAN */
+function rPlan(){if(!S.plan)return '<h2>الجدول</h2><div class="card">لسه معملتش جدول. روح لـ "بياناتي" واضغط "احفظ واعمل الجدول".</div><button class="big" onclick="go(\'me\')">روح لبياناتي</button>';
+ var h='<h2>جدولك الأسبوعي</h2><div class="hint">نظام: '+SYS[S.plan.sys]+' • الهدف: '+GOALS[S.p.goal]+' • '+LVN[S.p.lv]+'</div>';var td=new Date().getDay();
+ S.plan.days.forEach(function(d,di){var isT=d.wd==td,done=S.logs.some(function(l){return l.d==today()&&l.di==di});
+  h+='<div class="card day'+(isT?' today':'')+'"><div class="dh"><b>'+WDN[d.wd]+(isT?' (النهارده)':'')+'</b><span>'+esc(d.name)+'</span></div>';
+  d.items.forEach(function(it,ii){h+='<div class="ex"><div class="en"><b>'+esc(it.ar)+'</b><div class="sub">'+(it.m=='sport'||it.m=='cardio'?esc(it.reps):it.sets+' × '+esc(it.reps))+'</div></div><div class="ab">'+
+   '<button onclick="playVid('+di+','+ii+')" title="فيديو">▶️</button>'+(it.id&&it.m!='cardio'&&it.reps.indexOf('ثانية')<0?'<button onclick="logSet('+di+','+ii+')" title="سجل">📝</button>':'')+(it.rest?'<button onclick="timer('+it.rest+')" title="راحة">⏱</button>':'')+(it.m!='sport'?'<button onclick="swap('+di+','+ii+')" title="غيّر">🔁</button>':'')+'<button onclick="editEx('+di+','+ii+')" title="عدّل">✏️</button><button onclick="delEx('+di+','+ii+')" title="احذف">🗑</button></div></div>'});
+  h+='<div class="dact"><button class="sec" onclick="addEx('+di+')">➕ تمرين</button><button class="'+(done?'sec':'big')+'" onclick="logDay('+di+')">'+(done?'✅ اتسجل النهارده':'✔️ خلصت تمرين النهارده')+'</button></div></div>'});
+ h+='<button class="sec" onclick="saveMeGen()">🔄 اعمل الجدول من جديد</button>';return h}
+function saveMeGen(){genPlan();toast('اتعمل جدول جديد');render()}
+function playVid(di,ii){var it=S.plan.days[di].items[ii];if(it.id)vidEx(it.id);else vid(it.en)}
+function delEx(di,ii){S.plan.days[di].items.splice(ii,1);save();render()}
+function swap(di,ii){var it=S.plan.days[di].items[ii];var l=EX.filter(function(e){return e[3]==it.m&&e[0]!=it.id&&(S.p.eq=='gym'||e[4]=='home')});var h='<h3>غيّر '+esc(it.ar)+'</h3>';l.forEach(function(e){h+='<div class="opt" onclick="doSwap('+di+','+ii+',\''+e[0]+'\')">'+e[1]+'</div>'});h+='<button class="sec" onclick="closeModal()">إلغاء</button>';modal(h)}
+function doSwap(di,ii,id){var it=S.plan.days[di].items[ii],n=mkItem(EX.filter(function(e){return e[0]==id})[0],S.p);S.plan.days[di].items[ii]=n;save();closeModal();render()}
+function addEx(di){var h='<h3>إضافة تمرين - اختار العضلة</h3><div>';for(var m in MUSCLES)h+='<span class="chip" onclick="addEx2('+di+',\''+m+'\')">'+MUSCLES[m]+'</span>';h+='</div><button class="sec" onclick="closeModal()">إلغاء</button>';modal(h)}
+function addEx2(di,m){var h='<h3>'+MUSCLES[m]+'</h3>';EX.filter(function(e){return e[3]==m}).forEach(function(e){h+='<div class="opt" onclick="doAdd('+di+',\''+e[0]+'\')">'+e[1]+'</div>'});h+='<button class="sec" onclick="closeModal()">إلغاء</button>';modal(h)}
+function doAdd(di,id){S.plan.days[di].items.push(mkItem(EX.filter(function(e){return e[0]==id})[0],S.p));save();closeModal();render()}
+function editEx(di,ii){var it=S.plan.days[di].items[ii];modal('<h3>'+esc(it.ar)+'</h3><label>المجموعات</label><input id="e_s" type="number" value="'+it.sets+'"><label>التكرار / المدة</label><input id="e_r" value="'+esc(it.reps)+'"><label>الراحة (ثانية)</label><input id="e_t" type="number" value="'+it.rest+'"><button class="big" onclick="doEdit('+di+','+ii+')">حفظ</button><button class="sec" onclick="closeModal()">إلغاء</button>')}
+function doEdit(di,ii){var it=S.plan.days[di].items[ii];it.sets=+$('e_s').value||1;it.reps=$('e_r').value;it.rest=+$('e_t').value||0;save();closeModal();render()}
+function logDay(di){var i=-1;S.logs.forEach(function(l,k){if(l.d==today()&&l.di==di)i=k});if(i>=0){S.logs.splice(i,1);toast('اتلغى التسجيل')}else{S.logs.push({d:today(),di:di,n:S.plan.days[di].name});toast('برافو 💪 اتسجل تمرين النهارده')}save();render()}
+/* set logging */
+function logSet(di,ii){var it=S.plan.days[di].items[ii];var arr=S.sets[it.id]||[];var last=null;for(var i=arr.length-1;i>=0;i--)if(arr[i].d!=today()){last=arr[i].d;break}
+ var prev=last?arr.filter(function(x){return x.d==last}):[];var t=arr.filter(function(x){return x.d==today()});
+ var h='<h3>📝 '+esc(it.ar)+'</h3>';if(prev.length)h+='<div class="hint">آخر مرة ('+last+'): '+prev.map(function(x){return x.w+'كجم×'+x.r}).join(' ، ')+'</div>';
+ h+='<div id="todaysets">'+t.map(function(x,i){return '<span class="chip on">'+x.w+'كجم × '+x.r+'</span>'}).join('')+'</div><div class="row2"><div><label>الوزن (كجم)</label><input id="s_w" type="number" step="0.5" value="'+(t.length?t[t.length-1].w:(prev.length?prev[prev.length-1].w:''))+'"></div><div><label>التكرار</label><input id="s_r" type="number" value="'+(t.length?t[t.length-1].r:'')+'"></div></div><button class="big" onclick="addSet(\''+it.id+'\','+di+','+ii+','+it.rest+')">➕ سجّل المجموعة وابدأ الراحة</button><button class="sec" onclick="closeModal();render()">تمام</button>';modal(h)}
+function addSet(id,di,ii,rest){var w=+$('s_w').value,r=+$('s_r').value;if(!r){toast('اكتب التكرار');return}(S.sets[id]=S.sets[id]||[]).push({d:today(),w:w,r:r});save();toast('اتسجلت ✅');closeModal();if(rest)timer(rest);logSet(di,ii)}
+/* timer */
+var TI=null,TL=0;
+function timer(s){TL=s;$('timer').style.display='flex';tick();clearInterval(TI);TI=setInterval(function(){TL--;if(TL<=0){clearInterval(TI);TL=0;tick();beep();$('tt').textContent='خلصت الراحة! 💪'}else tick()},1000)}
+function tick(){$('tt').textContent='⏱ '+Math.floor(TL/60)+':'+('0'+TL%60).slice(-2)}
+function addT(n){if(TL>0){TL+=n;tick()}else timer(n)}
+function stopT(){clearInterval(TI);$('timer').style.display='none'}
+function beep(){try{if(window.Android&&Android.vibrate)Android.vibrate();var c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(function(){o.stop()},500)}catch(e){}}
+/* FOOD */
+function rFood(){if(!S.diet)return '<h2>الأكل</h2><div class="card">اعمل بياناتك الأول من "بياناتي".</div><button class="big" onclick="go(\'me\')">روح لبياناتي</button>';
+ var c=calc(),t=mealTotals();S.diet.t=c;
+ var h='<h2>حاسبة السعرات والبروتين</h2><div class="card"><div>';for(var g in GOALS)h+=chip(S.p.goal==g,"setGoalFood('"+g+"')",GOALS[g]);h+='</div><div class="stats"><div><b>'+c.kcal+'</b><span>سعرة / يوم</span></div><div><b>'+c.p+'جم</b><span>بروتين</span></div><div><b>'+c.c+'جم</b><span>كارب</span></div><div><b>'+c.f+'جم</b><span>دهون</span></div></div><div class="hint">حرق الراحة '+c.bmr+' • حرقك اليومي '+c.tdee+' سعرة • BMI '+c.bmi+' • مية: '+c.water+' لتر</div></div>';
+ h+='<h2>نظامك الغذائي</h2><div class="hint">إرشادي عام ومش بديل لدكتور تغذية.</div>';
+ S.diet.meals.forEach(function(m,mi){var mk=0;h+='<div class="card"><div class="dh"><b>'+m.e+' '+m.n+'</b><span id="mk'+mi+'"></span></div>';m.items.forEach(function(i,ii){var f=FOODS[i.f];mk+=f[2]*i.q;h+='<div class="ex"><div class="en"><b>'+f[0]+'</b><div class="sub">'+fq(i.q)+' × '+f[1]+' • '+Math.round(f[2]*i.q)+' سعرة • '+Math.round(f[3]*i.q)+'جم بروتين</div></div><div class="ab"><button onclick="qtyF('+mi+','+ii+')">✏️</button><button onclick="swapF('+mi+','+ii+')">🔁</button><button onclick="delF('+mi+','+ii+')">🗑</button></div></div>'});
+  h+='<div class="dact"><span class="hint">'+Math.round(mk)+' سعرة</span><button class="sec" onclick="addF('+mi+')">➕ أكلة</button></div></div>'});
+ h+='<div class="card tot"><b>إجمالي اليوم: '+Math.round(t.k)+' سعرة • '+Math.round(t.p)+'جم بروتين • '+Math.round(t.c)+'جم كارب • '+Math.round(t.f)+'جم دهون</b><div class="hint">الهدف: '+c.kcal+' سعرة و '+c.p+'جم بروتين</div></div><button class="sec" onclick="regenDiet()">🔄 اعمل نظام جديد</button>';return h}
+function setGoalFood(g){S.p.goal=g;save();genDiet();render()}
+function regenDiet(){genDiet();toast('اتعمل نظام جديد');render()}
+function delF(mi,ii){S.diet.meals[mi].items.splice(ii,1);save();render()}
+function qtyF(mi,ii){var i=S.diet.meals[mi].items[ii];modal('<h3>'+FOODS[i.f][0]+'</h3><label>الكمية ('+FOODS[i.f][1]+')</label><input id="q_v" type="number" step="0.5" value="'+i.q+'"><button class="big" onclick="doQty('+mi+','+ii+')">حفظ</button><button class="sec" onclick="closeModal()">إلغاء</button>')}
+function doQty(mi,ii){var v=+$('q_v').value;if(v>0)S.diet.meals[mi].items[ii].q=v;save();closeModal();render()}
+function foodList(fn){var h='';for(var f in FOODS)h+='<div class="opt" onclick="'+fn.replace('#',"'"+f+"'")+'">'+FOODS[f][0]+' <small>('+FOODS[f][1]+' = '+FOODS[f][2]+' سعرة)</small></div>';return h}
+function swapF(mi,ii){modal('<h3>غيّر الأكلة</h3>'+foodList('doSwapF('+mi+','+ii+',#)')+'<button class="sec" onclick="closeModal()">إلغاء</button>')}
+function doSwapF(mi,ii,f){var i=S.diet.meals[mi].items[ii];var old=FOODS[i.f][2]*i.q;i.f=f;i.q=Math.max(0.5,Math.round(old/FOODS[f][2]*2)/2);save();closeModal();render()}
+function addF(mi){modal('<h3>إضافة أكلة</h3>'+foodList('doAddF('+mi+',#)')+'<button class="sec" onclick="closeModal()">إلغاء</button>')}
+function doAddF(mi,f){S.diet.meals[mi].items.push({f:f,q:1});save();closeModal();render()}
+/* PROGRESS */
+function weekStart(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var diff=(x.getDay()+1)%7;x.setDate(x.getDate()-diff);return x}
+function ds(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function weekCount(ws){var n=0,e=new Date(ws);e.setDate(e.getDate()+7);var a=ds(ws),b=ds(e);var seen={};S.logs.forEach(function(l){if(l.d>=a&&l.d<b)seen[l.d]=1});for(var k in seen)n++;return n}
+function chart(pts,unit){if(pts.length<2)return '<div class="hint">سجّل مرتين على الأقل عشان يظهر الرسم البياني</div>';var W=300,H=130,P=22;var ys=pts.map(function(p){return p[1]}),mn=Math.min.apply(0,ys),mx=Math.max.apply(0,ys);if(mx==mn){mx+=1;mn-=1}var path='',dots='';pts.forEach(function(p,i){var x=P+(W-2*P)*i/(pts.length-1),y=H-P-(H-2*P)*(p[1]-mn)/(mx-mn);path+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.5" fill="#ff5a5f"/><text x="'+x.toFixed(1)+'" y="'+(y-7).toFixed(1)+'" font-size="9" text-anchor="middle" fill="currentColor">'+p[1]+'</text>'});return '<svg viewBox="0 0 '+W+' '+H+'" class="chart" style="direction:ltr"><path d="'+path+'" stroke="#d7262e" stroke-width="2.5" fill="none"/>'+dots+'<text x="4" y="'+(H-4)+'" font-size="8" fill="currentColor">'+pts[0][0].slice(5)+'</text><text x="'+(W-4)+'" y="'+(H-4)+'" font-size="8" text-anchor="end" fill="currentColor">'+pts[pts.length-1][0].slice(5)+'</text></svg>'}
+var CHEX='';
+function rProg(){var tot=0,seen={};S.logs.forEach(function(l){seen[l.d]=1});for(var k in seen)tot++;var target=S.p.days.length,now=new Date(),ws=weekStart(now),cur=weekCount(ws);
+ var streak=0,w=new Date(ws);if(cur>=target&&target>0)streak=1;for(var i=0;i<52;i++){w.setDate(w.getDate()-7);if(target>0&&weekCount(w)>=target)streak++;else break}
+ var h='<h2>تقدمي</h2><div class="card"><div class="stats"><div><b>'+tot+'</b><span>تمرين اتسجل</span></div><div><b>'+cur+'/'+target+'</b><span>الأسبوع ده</span></div><div><b>'+streak+'</b><span>أسابيع التزام 🔥</span></div></div>';
+ h+='<label>آخر 5 أسابيع</label><div class="cal">';var ww=new Date(ws);ww.setDate(ww.getDate()-28);for(var wk=0;wk<5;wk++){h+='<div class="cw">';for(var d=0;d<7;d++){var x=new Date(ww);x.setDate(x.getDate()+wk*7+d);var k2=ds(x);h+='<i class="'+(seen[k2]?'d1':'')+(k2==today()?' t':'')+'"></i>'}h+='</div>'}h+='</div></div>';
+ h+='<h2>الوزن</h2><div class="card">'+chart(S.weights.map(function(x){return [x.d,x.w]}))+'<div class="row2"><input id="w_v" type="number" step="0.1" placeholder="وزنك النهارده (كجم)"><button class="big" onclick="saveW()">سجّل</button></div>';
+ if(S.weights.length>1){var a=S.weights[0],b=S.weights[S.weights.length-1];var df=Math.round((b.w-a.w)*10)/10;h+='<div class="hint">من '+a.w+' لـ '+b.w+' كجم ('+(df>0?'+':'')+df+')</div>'}h+='</div>';
+ h+='<h2>قياسات الجسم</h2><div class="card"><div class="row3">';[['chest','الصدر'],['waist','الوسط'],['hips','الحوض'],['arm','الذراع'],['thigh','الفخذ'],['neck','الرقبة']].forEach(function(x){h+='<div><label>'+x[1]+'</label><input id="mm_'+x[0]+'" type="number" step="0.1" value="'+(S.p.m[x[0]]||'')+'"></div>'});h+='</div><button class="big" onclick="saveMeas()">سجّل القياسات</button>';
+ if(S.meas.length){var f=S.meas[0],l=S.meas[S.meas.length-1];h+='<table><tr><th></th><th>أول مرة</th><th>آخر مرة</th><th>الفرق</th></tr>';[['chest','الصدر'],['waist','الوسط'],['hips','الحوض'],['arm','الذراع'],['thigh','الفخذ'],['neck','الرقبة']].forEach(function(x){if(f[x[0]]||l[x[0]]){var dd=(l[x[0]]||0)-(f[x[0]]||0);h+='<tr><td>'+x[1]+'</td><td>'+(f[x[0]]||'-')+'</td><td>'+(l[x[0]]||'-')+'</td><td>'+(Math.round(dd*10)/10)+'</td></tr>'}});h+='</table><div class="hint">'+f.d+' ← '+l.d+'</div>'}h+='</div>';
+ h+='<h2>تقدمك في التمارين</h2><div class="card">';var ids=Object.keys(S.sets).filter(function(k){return S.sets[k].length});if(!ids.length)h+='<div class="hint">سجّل أوزانك وتكراراتك من زرار 📝 جنب كل تمرين في الجدول، وهنا هيظهر الرسم البياني.</div>';else{if(!CHEX||ids.indexOf(CHEX)<0)CHEX=ids[0];h+='<div>';ids.forEach(function(i){h+=chip(CHEX==i,"setCh('"+i+"')",EXI[i]?EXI[i].ar:i)});h+='</div>';var by={};S.sets[CHEX].forEach(function(s){by[s.d]=Math.max(by[s.d]||0,s.w)});var pts=Object.keys(by).sort().map(function(d){return [d,by[d]]});h+='<label>أعلى وزن في كل يوم (كجم)</label>'+chart(pts);var best=Math.max.apply(0,S.sets[CHEX].map(function(s){return s.w}));h+='<div class="hint">أفضل وزن: '+best+' كجم • عدد المجموعات: '+S.sets[CHEX].length+'</div>'}h+='</div>';return h}
+function setCh(i){CHEX=i;render()}
+function saveW(){var v=+$('w_v').value;if(!v){toast('اكتب وزنك');return}addW(v);S.p.w=v;save();toast('اتسجل ✅');render()}
+function saveMeas(){var o={d:today()},any=false;['chest','waist','hips','arm','thigh','neck'].forEach(function(k){var v=+$('mm_'+k).value;if(v){o[k]=v;S.p.m[k]=v;any=true}});if(!any){toast('اكتب قياس واحد على الأقل');return}S.meas=S.meas.filter(function(x){return x.d!=o.d});S.meas.push(o);save();toast('اتسجلت ✅');render()}
+/* LIB */
+var LIBM='chest';
+function rLib(){var h='<h2>مكتبة التمارين</h2><div>';for(var m in MUSCLES)h+=chip(LIBM==m,"setLib('"+m+"')",MUSCLES[m]);for(var s in SPORTS)h+=chip(LIBM==s,"setLib('"+s+"')",SPORTS[s].e+' '+SPORTS[s].n);h+='</div>';
+ if(MUSCLES[LIBM]){EX.filter(function(e){return e[3]==LIBM}).forEach(function(e){h+='<div class="card ex"><div class="en"><b>'+e[1]+'</b><div class="sub">'+e[2]+' • '+(e[4]=='home'?'بيت':'جيم')+' • '+LVN[e[5]]+'</div></div><div class="ab"><button onclick="vidEx(\''+e[0]+'\')">▶️</button></div></div>'})}
+ else{SPORTS[LIBM].d.forEach(function(d){h+='<div class="card ex"><div class="en"><b>'+d[0]+'</b><div class="sub">'+d[2]+'</div></div><div class="ab"><button onclick="vidQ(\''+d[1].replace(/'/g,'')+'\')">▶️</button></div></div>'})}
+ h+='<div class="hint">زرار ▶️ بيفتح بحث يوتيوب عن شرح التمرين (محتاج نت).</div>';return h}
+function setLib(m){LIBM=m;render()}
+window.onload=function(){S=load();applyTheme();pushRem();go(S.plan?'plan':'me')};

@@ -271,7 +271,7 @@ cardio:['مشي سريع أو دراجة ٥ دقايق','جري خفيف في ا
 var SPWU={
 football:['جري خفيف ٣ دقايق','تحريك الحوض والركبة والكاحل','عدو خفيف ٣ مرات × ٢٠ متر','تحكم في الكورة ولمس سريع دقيقة','إطالة السمانة والفخذ'],
 running:['مشي سريع ٢ دقيقة','جري خفيف ٣ دقايق','دوران الكاحل والركبة','جري متدرج السرعة ٣ مرات × ٣٠ ثانية'],
-swim:['دوران الكتف الكامل ١٥ مرة لكل ذراع','دوران الجذع ١٠ مرات','إطالة الصدر والضهر ٣٠ ثانية','سباحة خفيفة ١٠٠ متر'],
+swim:['مشي خفيف ٣ دقايق لحد ما جسمك يسخن','دوران الكتف الكامل ١٥ مرة لكل ذراع','دوران الجذع ١٠ مرات','إطالة الصدر والضهر ٣٠ ثانية','سباحة خفيفة ١٠٠ متر'],
 box:['نط الحبل دقيقة','تحريك الكتفين والخصر','ظل ملاكمة خفيف دقيقة','دوران المعصم ولف الكتف'],
 bike:['٥ دقايق على الدراجة بجهد خفيف','دوران الورك والركبة','إطالة الفخذ الأمامي والخلفي'],
 basket:['جري خفيف ٣ دقايق','نط عمودي ١٠ مرات','تحريك الكاحل والركبة','تمرير الكورة دقيقة'],
@@ -286,7 +286,7 @@ function dayMuscles(d){var seen={},out=[];d.items.forEach(function(it){if(it.m==
 function sportKey(d){for(var k in SPORTS)if(d.name.indexOf(SPORTS[k].n)>=0)return k;return ''}
 function warmUp(di){var d=S.plan.days[di],sp=[],lbl='';
  var gen=['٥ دقايق مشي سريع أو دراجة خفيفة لحد ما جسمك يسخن'];
- if(d.type=='sport'){var k=sportKey(d);sp=(SPWU[k]||['تحريك كل المفاصل ٣ دقايق','جري خفيف في المكان دقيقة']).slice()}
+ if(d.type=='sport'){var k=sportKey(d);gen=[];sp=(SPWU[k]||['تحريك كل المفاصل ٣ دقايق','جري خفيف في المكان دقيقة']).slice()}
  else{var ms=dayMuscles(d);var hasCardio=d.items.some(function(it){return it.m=='cardio'});
   if(ms.length){ms.forEach(function(m){sp=sp.concat(WUM[m].slice(0,2))});lbl='العضلات النهارده: '+ms.map(function(m){return MUSCLES[m]}).join(' • ')}
   else if(hasCardio){sp=['جري خفيف في المكان دقيقة','تحريك المفاصل كلها ٣ دقايق']}
@@ -323,7 +323,7 @@ function askImport(t){var o;try{o=JSON.parse(t)}catch(e){toast('الملف ده 
 function doImport(){if(!BKP)return;try{var cur=localStorage.getItem('gymapp1');if(cur)localStorage.setItem('gymapp1_prev',cur);localStorage.setItem('gymapp1',JSON.stringify(BKP));S=load();applyTheme();closeModal();pushRem();go('me');toast('اتسترجعت البيانات ✅')}catch(e){toast('حصل خطأ في الاسترجاع')}BKP=null}
 
 /* ===== update notice ===== */
-var APPV=14,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.7',UPDM=0;
+var APPV=15,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.8',UPDM=0;
 function chkUpd(m){if(m)UPDM=1;
  if(window.Android&&Android.checkUpdate){try{Android.checkUpdate();return}catch(e){}}
  try{if(navigator.onLine===false){if(m){toast('محتاج نت عشان أتحقق من التحديث')}UPDM=0;return}

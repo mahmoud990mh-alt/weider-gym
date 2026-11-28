@@ -282,6 +282,7 @@ martial:['نط الحبل دقيقة','تحريك الرقبة والكتفين'
 yoga:['تنفس عميق دقيقة','تحريك الرقبة والكتفين','قطة وجمل ٨ مرات','إطالة الورك ٣٠ ثانية'],
 calis:['جري خفيف دقيقتين','دوران الكتفين والكوع','سكوات بوزن الجسم ١٠ مرات','ضغط خفيف ٨ مرات']
 };
+function rnd25(x){return Math.max(0,Math.round(x/2.5)*2.5)}
 function dayMuscles(d){var seen={},out=[];d.items.forEach(function(it){if(it.m=='sport'||it.m=='cardio'||!WUM[it.m])return;if(!seen[it.m]){seen[it.m]=1;out.push(it.m)}});return out}
 function sportKey(d){for(var k in SPORTS)if(d.name.indexOf(SPORTS[k].n)>=0)return k;return ''}
 function warmUp(di){var d=S.plan.days[di],sp=[],lbl='';
@@ -323,7 +324,7 @@ function askImport(t){var o;try{o=JSON.parse(t)}catch(e){toast('الملف ده 
 function doImport(){if(!BKP)return;try{var cur=localStorage.getItem('gymapp1');if(cur)localStorage.setItem('gymapp1_prev',cur);localStorage.setItem('gymapp1',JSON.stringify(BKP));S=load();applyTheme();closeModal();pushRem();go('me');toast('اتسترجعت البيانات ✅')}catch(e){toast('حصل خطأ في الاسترجاع')}BKP=null}
 
 /* ===== update notice ===== */
-var APPV=15,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.8',UPDM=0;
+var APPV=16,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.9',UPDM=0;
 function chkUpd(m){if(m)UPDM=1;
  if(window.Android&&Android.checkUpdate){try{Android.checkUpdate();return}catch(e){}}
  try{if(navigator.onLine===false){if(m){toast('محتاج نت عشان أتحقق من التحديث')}UPDM=0;return}

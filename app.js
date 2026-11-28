@@ -2,7 +2,8 @@ var WDN=['الأحد','الاثنين','الثلاثاء','الأربعاء','ا
 var WDORDER=[6,0,1,2,3,4,5];
 var GOALS={muscle:'تضخيم عضلات',fat:'تنشيف / حرق دهون',strength:'قوة',fit:'لياقة وثبات'};
 var LVN={1:'مبتدئ',2:'متوسط',3:'متقدم'};
-var SYS={full:'جسم كامل',ul:'علوي / سفلي',ppl:'دفع / سحب / رجل',pplul:'مختلط 5 أيام',bro:'عضلة لكل يوم'};
+var SYS={full:'جسم كامل',ul:'علوي / سفلي',ppl:'دفع / سحب / رجل',pplul:'مختلط 5 أيام',bro:'عضلة لكل يوم',x55:'5×5 (قوة)',cardio:'كارديو وتخسيس'};
+var SYSD={full:['كل تمرينة بتشتغل فيها على الجسم كله. ممتاز للمبتدئين.',2,4],ul:['يوم للجزء العلوي ويوم للسفلي بالتبادل.',3,5],ppl:['دفع (صدر وأكتاف وتراي) ثم سحب (ضهر وباي) ثم رجل.',3,6],pplul:['دفع وسحب ورجل ثم علوي وسفلي. مناسب لـ 5 أيام.',5,6],bro:['عضلة أو عضلتين في اليوم بحجم تمرين كبير لكل عضلة. مناسب للي عنده خبرة.',4,6],x55:['تمارين أساسية تقيلة (سكوات، بنش، سحب، أكتاف، ديدلفت) بـ 5 مجموعات × 5 تكرارات. زوّد الوزن شوية كل تمرينة. الأفضل للقوة.',2,4],cardio:['خليط كارديو ثابت ودوائر حديد قصيرة وإنتروفال لحرق الدهون. المدة بتتظبط على مستواك وهدفك.',2,6]};
 var TPL={
 full:[{n:'جسم كامل أ',m:['chest','back','quads','shoulders','abs']},{n:'جسم كامل ب',m:['back','chest','hams','shoulders','triceps']},{n:'جسم كامل ج',m:['quads','chest','back','biceps','calves']}],
 ul:[{n:'علوي',m:['chest','back','shoulders','biceps','triceps']},{n:'سفلي',m:['quads','hams','glutes','calves','abs']}],
@@ -25,7 +26,9 @@ function vidQ(q){vid(q)}
 function modal(h){$('modal').innerHTML='<div class="mbox">'+h+'</div>';$('modal').style.display='flex'}
 function closeModal(){$('modal').style.display='none';$('modal').innerHTML=''}
 /* systems */
-function suggestions(n,lv){var r;if(n<=2)r=['full'];else if(n==3)r=lv==1?['full','ppl']:['ppl','full'];else if(n==4)r=['ul','ppl','full'];else if(n==5)r=['pplul','bro'];else r=['ppl','pplul'];return r}
+function suggestions(n,lv,goal){var r;if(n<=2)r=['full'];else if(n==3)r=lv==1?['full','ppl']:['ppl','full'];else if(n==4)r=['ul','ppl','full'];else if(n==5)r=['pplul','bro'];else r=['ppl','pplul'];
+ if(goal=='fat')r.unshift('cardio');else if(goal=='strength'&&n>=2&&n<=4)r.unshift('x55');
+ ['full','ul','ppl','pplul','bro','x55','cardio'].forEach(function(k){if(r.indexOf(k)<0)r.push(k)});return r}
 function gymDayCount(p){var D=p.days.length;if(!p.sports.length)return p.gym?D:0;if(!p.gym)return 0;return D-Math.min(p.sports.length,Math.floor(D/2))}
 /* plan generation */
 function pickEx(m,k,v,p){var l=EX.filter(function(e){return e[3]==m&&(p.eq=='gym'||e[4]=='home')&&e[5]<=p.lv});if(!l.length)l=EX.filter(function(e){return e[3]==m&&(p.eq=='gym'||e[4]=='home')});l=l.slice().sort(function(a,b){return b[6]-a[6]});var r=[],st=l.length?(v*k)%l.length:0;for(var i=0;i<Math.min(k,l.length);i++)r.push(l[(st+i)%l.length]);return r}
@@ -35,14 +38,32 @@ function mkItem(e,p){var comp=e[6],g=p.goal,isT=(e[0]=='plank'),sets=p.lv==3?4:(
  else if(g=='fat')reps='12-15';else if(g=='strength')reps=comp?'4-6':'8-10';else if(g=='fit')reps='10-12';else reps=comp?'6-10':'10-12';
  if(g=='strength'&&comp&&e[3]!='abs'&&e[3]!='calves')sets=Math.max(sets,4);
  return {id:e[0],ar:e[1],en:e[2],sets:sets,reps:reps,rest:(g=='strength'&&comp)?150:(comp?100:70),m:e[3]}}
+function pick1(ids,p){for(var i=0;i<ids.length;i++){var e=EXI[ids[i]];if(!e)continue;if(ids[i]=='deadlift'&&p.lv<3)continue;if(p.eq!='gym'&&e.eq!='home')continue;if(e.lv>Math.max(p.lv,2))continue;return EX.filter(function(x){return x[0]==ids[i]})[0]}return null}
+function itm(e,sets,reps,rest){return {id:e[0],ar:e[1],en:e[2],sets:sets,reps:reps,rest:rest,m:e[3]}}
+function cardioMin(p){var m=p.lv==1?20:(p.lv==2?30:40);if(p.goal=='fat')m+=10;else if(p.goal=='muscle')m=Math.max(15,m-10);else if(p.goal=='strength')m=Math.max(15,m-10);if(p.age>=45)m=Math.max(15,m-5);return m}
+function cardioItem(e,txt){return {id:e[0],ar:e[1],en:e[2],sets:1,reps:txt,rest:0,m:'cardio'}}
+function x55Tpl(p){var D=gymDayCount(p);return D>=4?[{n:'5×5 أ',k:'x55a'},{n:'5×5 ب',k:'x55b'},{n:'تكميلي وكارديو خفيف',k:'x55c'}]:[{n:'5×5 أ',k:'x55a'},{n:'5×5 ب',k:'x55b'}]}
+function cardioTpl(p){var D=gymDayCount(p);return D<=2?[{n:'دوائر حديد',k:'cc'},{n:'كارديو ثابت',k:'cs'}]:[{n:'دوائر حديد',k:'cc'},{n:'كارديو ثابت',k:'cs'},{n:'إنتروفال HIIT',k:'ci'}]}
+function buildSpecial(t,p,gi){var it=[],g=p.goal,lv=p.lv,k=t.k,rest=(g=='strength')?180:(g=='fit'?90:150),sets=lv==1?3:5,reps='5';if(g=='fit'){sets=3;reps='8';rest=90}
+ var sq=pick1(['bb_squat','goblet','bw_squat'],p),bn=pick1(['bb_bench','db_bench','pushup'],p),rw=pick1(['bb_row','db_row'],p),op=pick1(['ohp','db_press','pike_pu'],p),dl=pick1(['deadlift','rdl','db_rdl'],p);
+ if(k=='x55a'||k=='x55b'){if(sq)it.push(itm(sq,sets,reps,rest));
+  if(k=='x55a'){if(bn)it.push(itm(bn,sets,reps,rest));if(rw)it.push(itm(rw,sets,reps,rest))}
+  else{if(op)it.push(itm(op,sets,reps,rest));if(dl){it.push(dl[0]=='deadlift'?itm(dl,1,'5',rest):itm(dl,3,'8',100))}}
+  if(g=='muscle'){var am=k=='x55a'?['triceps','biceps']:['biceps','abs'];am.forEach(function(m,i){var e=pickEx(m,1,gi+i,p)[0];if(e)it.push(itm(e,3,m=='abs'?'15-20':'10-12',70))})}
+  if(g=='fat'){var c=pickEx('cardio',1,gi,p)[0];if(c)it.push(cardioItem(c,'10-15 دقيقة'))}}
+ else if(k=='x55c'){['biceps','triceps','abs','calves'].forEach(function(m,i){var e=pickEx(m,1,gi+i,p)[0];if(e)it.push(itm(e,3,m=='abs'||m=='calves'?'15-20':'10-12',60))});var c=pickEx('cardio',1,gi,p)[0];if(c)it.push(cardioItem(c,(lv==1?15:20)+' دقيقة خفيف'))}
+ else if(k=='cc'){['quads','chest','back','shoulders','abs'].forEach(function(m,i){var e=pickEx(m,1,gi+i,p)[0];if(e)it.push(itm(e,lv==3?4:3,m=='abs'?'20':'12-15',45))});var c=pickEx('cardio',1,gi,p)[0];if(c)it.push(cardioItem(c,'10 دقايق في الآخر'))}
+ else if(k=='cs'){var cm=cardioMin(p),cs=pickEx('cardio',2,gi,p);cs.forEach(function(e,i){it.push(cardioItem(e,(i==0?cm:Math.round(cm/2))+' دقيقة'))});var a=pickEx('abs',1,gi,p)[0];if(a)it.push(itm(a,3,'15-20',45))}
+ else if(k=='ci'){var rounds=lv==1?8:(lv==2?10:12),fast=30,slow=lv==1?60:(lv==2?45:30);var cs2=pickEx('cardio',2,gi+1,p);cs2.forEach(function(e,i){it.push(cardioItem(e,rounds/ (cs2.length)+' جولات: '+fast+' ثانية سريع + '+slow+' ثانية بطيء'))});var mt=EX.filter(function(x){return x[0]=='mountain'})[0];if(mt)it.push(itm(mt,3,'30 ثانية',30))}
+ return it}
 function genPlan(){var p=S.p,D=p.days.slice().sort(function(a,b){return WDORDER.indexOf(a)-WDORDER.indexOf(b)});var nG=gymDayCount(p),nS=D.length-nG;
- var sg=suggestions(Math.max(nG,1),p.lv);if(sg.indexOf(p.sys)<0)p.sys=sg[0];
+ var sg=suggestions(Math.max(nG,1),p.lv,p.goal);if(sg.indexOf(p.sys)<0)p.sys=sg[0];
  var sportDays={};if(nS>0){for(var i=0;i<nS;i++){sportDays[D.length-1-i*2<0?i:D.length-1-i*2]=true}var cnt=0;for(var k in sportDays)cnt++;var q=0;while(cnt<nS){if(!sportDays[q]){sportDays[q]=true;cnt++}q++}}
- var days=[],gi=0,si=0,tp=TPL[p.sys],target=p.lv==1?5:(p.lv==2?6:7);
+ var days=[],gi=0,si=0,tp=(p.sys=='x55'?x55Tpl(p):(p.sys=='cardio'?cardioTpl(p):TPL[p.sys])),target=p.lv==1?5:(p.lv==2?6:7);
  D.forEach(function(wd,idx){
   var isSport=nS>0&&(sportDays[idx]||(!p.gym));
   if(isSport){var key=p.sports[si%p.sports.length];si++;var sp=SPORTS[key];var cnt2=p.lv==1?3:(p.lv==2?4:5);var items=sp.d.slice(0,Math.min(sp.d.length,cnt2)).map(function(d){return {id:'',ar:d[0],en:d[1],sets:1,reps:d[2],rest:0,m:'sport',sp:1}});days.push({wd:wd,type:'sport',name:sp.e+' '+sp.n,items:items})}
-  else{var t=tp[gi%tp.length];var v=Math.floor(gi/tp.length)+gi;gi++;var per=Math.max(1,Math.min(3,Math.round(target/t.m.length)));var items=[];
+  else{var t=tp[gi%tp.length];var v=Math.floor(gi/tp.length)+gi;gi++;if(t.k){days.push({wd:wd,type:'gym',name:t.n,items:buildSpecial(t,p,gi)});return}var per=Math.max(1,Math.min(3,Math.round(target/t.m.length)));var items=[];
    t.m.forEach(function(m){var k=per;if(m=='abs'||m=='calves')k=Math.min(k,2);if(m=='abs'&&t.m.length>=5)k=1;pickEx(m,k,v,p).forEach(function(e){items.push(mkItem(e,p))})});
    if(p.goal=='fat'){var c=pickEx('cardio',1,gi,p)[0];if(c)items.push(mkItem(c,p))}
    days.push({wd:wd,type:'gym',name:t.n,items:items})}});
@@ -83,8 +104,8 @@ function rMe(){var p=S.p,h='<h2>بياناتي</h2><div class="card">';
  h+='<div class="card"><label>هدفك</label><div>';for(var g in GOALS)h+=chip(p.goal==g,"setP('goal','"+g+"')",GOALS[g]);h+='</div><label>مستواك</label><div>';for(var l=1;l<=3;l++)h+=chip(p.lv==l,"setP('lv',"+l+")",LVN[l]);h+='</div><label>بتتمرن فين؟</label><div>'+chip(p.eq=='gym',"setP('eq','gym')",'في الجيم')+chip(p.eq=='home',"setP('eq','home')",'في البيت')+'</div></div>';
  h+='<div class="card"><label>أيام التمرين في الأسبوع ('+p.days.length+' أيام)</label><div>';WDORDER.forEach(function(d){h+=chip(p.days.indexOf(d)>=0,'togDay('+d+')',WDN[d])});h+='</div>';
  h+='<label>بتمارس إيه؟ (تقدر تختار أكتر من واحد)</label><div>'+chip(p.gym,'togGym()','🏋️ حديد / جيم');for(var k in SPORTS)h+=chip(p.sports.indexOf(k)>=0,"togSport('"+k+"')",SPORTS[k].e+' '+SPORTS[k].n);h+='</div></div>';
- var nG=gymDayCount(p),sg=suggestions(Math.max(nG,1),p.lv);if(sg.indexOf(p.sys)<0)p.sys=sg[0];
- if(nG>0){h+='<div class="card"><label>أنظمة تمرين مناسبة لـ '+nG+' أيام حديد ومستوى '+LVN[p.lv]+'</label><div>';sg.forEach(function(s,i){h+=chip(p.sys==s,"setP('sys','"+s+"')",SYS[s]+(i==0?' ⭐ الأنسب':''))});h+='</div></div>'}
+ var nG=gymDayCount(p),sg=suggestions(Math.max(nG,1),p.lv,p.goal);if(sg.indexOf(p.sys)<0)p.sys=sg[0];
+ if(nG>0){h+='<div class="card"><label>اختار نظام التمرين (مرتبين من الأنسب ليك على حسب '+' أيام حديد ومستوى '+LVN[p.lv]+' وهدفك)</label><div>';sg.forEach(function(s,i){h+=chip(p.sys==s,"setP('sys','"+s+"')",SYS[s]+(i==0?' ⭐ الأنسب':''))});h+='</div><div class="hint">'+SYSD[p.sys][0]+'</div>'+(nG<SYSD[p.sys][1]||nG>SYSD[p.sys][2]?'<div class="hint">⚠️ النظام ده أنسب لـ '+SYSD[p.sys][1]+' لـ '+SYSD[p.sys][2]+' أيام حديد، وإنت اخترت '+nG+'. هيشتغل بردو والجدول هيتظبط على أيامك.</div>':'')+'</div>'}
  h+='<div class="card"><label>نظام تمرينك الحالي (اكتبه لو عايز)</label><textarea id="f_routine" rows="2" placeholder="مثلا: 3 أيام صدر وضهر ورجل...">'+esc(p.routine)+'</textarea></div>';
  h+='<div class="card"><label>أكلاتك: دوس مرة = مفضلة ⭐ ، مرتين = مش بحبها 🚫</label><div>';for(var f in FOODS){var s=p.fav[f]||0;h+='<span class="chip'+(s==1?' on':'')+(s==-1?' bad':'')+'" onclick="togFav(\''+f+'\')">'+(s==1?'⭐ ':(s==-1?'🚫 ':''))+FOODS[f][0]+'</span>'}h+='</div></div>';
  h+='<button class="big" onclick="saveMe(true)">✅ احفظ واعمل الجدول والنظام الغذائي</button><button class="sec" onclick="saveMe(false)">احفظ بياناتي بس</button>';
@@ -110,7 +131,7 @@ function offRem(){readMe();S.set.rem.on=false;save();if(window.Android&&Android.
 function pushRem(){var r=S.set.rem;if(!r.on||!window.Android||!Android.setReminder)return;var days=S.plan?S.plan.days.map(function(d){return d.wd+1}).join(','):S.p.days.map(function(d){return d+1}).join(',');Android.setReminder(r.h,r.m,days,'وقت التمرين 💪 '+(S.p.name||'يلا'))}
 /* PLAN */
 function rPlan(){if(!S.plan)return '<h2>الجدول</h2><div class="card">لسه معملتش جدول. روح لـ "بياناتي" واضغط "احفظ واعمل الجدول".</div><button class="big" onclick="go(\'me\')">روح لبياناتي</button>';
- var h='<h2>جدولك الأسبوعي</h2><div class="hint">نظام: '+SYS[S.plan.sys]+' • الهدف: '+GOALS[S.p.goal]+' • '+LVN[S.p.lv]+'</div>';var td=new Date().getDay();
+ var h='<h2>جدولك الأسبوعي</h2><div class="hint">نظام: '+SYS[S.plan.sys]+' • الهدف: '+GOALS[S.p.goal]+' • '+LVN[S.p.lv]+'</div><div class="hint">'+SYSD[S.plan.sys][0]+'</div>';var td=new Date().getDay();
  S.plan.days.forEach(function(d,di){var isT=d.wd==td,done=S.logs.some(function(l){return l.d==today()&&l.di==di});
   h+='<div class="card day'+(isT?' today':'')+'"><div class="dh"><b>'+WDN[d.wd]+(isT?' (النهارده)':'')+'</b><span>'+esc(d.name)+'</span></div>';
   d.items.forEach(function(it,ii){h+='<div class="ex"><div class="en"><b>'+esc(it.ar)+'</b><div class="sub">'+(it.m=='sport'||it.m=='cardio'?esc(it.reps):it.sets+' × '+esc(it.reps))+'</div></div><div class="ab">'+

@@ -1,0 +1,101 @@
+// muscles
+var MUSCLES={chest:'صدر',back:'ضهر',shoulders:'أكتاف',biceps:'باي',triceps:'تراي',quads:'رجل أمامي',hams:'رجل خلفي',glutes:'جلوتس',calves:'سمانة',abs:'بطن',cardio:'كارديو'};
+// id, arabic, english, muscle, equip(gym/home), level(1-3), compound
+var EX=[
+['bb_bench','بنش برس بالبار','Barbell Bench Press','chest','gym',1,1],
+['db_bench','بنش برس دمبل','Dumbbell Bench Press','chest','home',1,1],
+['inc_db','بنش مائل دمبل','Incline Dumbbell Press','chest','gym',2,1],
+['db_fly','تفتيح دمبل','Dumbbell Fly','chest','home',1,0],
+['cable_cross','كابل كروس أوفر','Cable Crossover','chest','gym',2,0],
+['pushup','ضغط (Push-ups)','Push Ups','chest','home',1,1],
+['decl_pushup','ضغط برجلين مرتفعتين','Decline Push Up','chest','home',2,1],
+['chest_dips','متوازي للصدر','Chest Dips','chest','gym',3,1],
+['pullup','عقلة','Pull Ups','back','gym',3,1],
+['lat_pd','سحب أمامي','Lat Pulldown','back','gym',1,1],
+['seated_row','سحب أرضي كابل','Seated Cable Row','back','gym',1,1],
+['bb_row','تجديف بالبار','Barbell Row','back','gym',2,1],
+['db_row','تجديف دمبل ذراع واحدة','One Arm Dumbbell Row','back','home',1,1],
+['deadlift','ديدلفت','Deadlift','back','gym',3,1],
+['superman','سوبرمان للظهر','Superman Exercise','back','home',1,0],
+['back_ext','ظهر على الجهاز','Back Extension','back','gym',1,0],
+['db_press','ضغط أكتاف دمبل','Dumbbell Shoulder Press','shoulders','home',1,1],
+['ohp','ضغط أكتاف بالبار','Overhead Press','shoulders','gym',2,1],
+['lat_raise','رفرفة جانبي','Dumbbell Lateral Raise','shoulders','home',1,0],
+['front_raise','رفرفة أمامي','Dumbbell Front Raise','shoulders','home',1,0],
+['rear_fly','رفرفة خلفي','Rear Delt Fly','shoulders','home',2,0],
+['face_pull','فيس بول','Face Pull','shoulders','gym',1,0],
+['pike_pu','ضغط بايك للأكتاف','Pike Push Up','shoulders','home',2,1],
+['db_curl','دمبل كيرل','Dumbbell Bicep Curl','biceps','home',1,0],
+['bb_curl','بار كيرل','Barbell Curl','biceps','gym',1,0],
+['hammer','هامر كيرل','Hammer Curl','biceps','home',1,0],
+['conc_curl','كيرل مركز','Concentration Curl','biceps','home',2,0],
+['preacher','بريتشر كيرل','Preacher Curl','biceps','gym',2,0],
+['tri_push','ترايسبس كابل','Triceps Pushdown','triceps','gym',1,0],
+['skull','فرنش برس','Skull Crusher','triceps','gym',2,0],
+['oh_ext','ترايسبس خلف الراس دمبل','Overhead Dumbbell Triceps Extension','triceps','home',1,0],
+['bench_dips','ديبس على كرسي','Bench Dips','triceps','home',1,0],
+['cg_pushup','ضغط ضيق','Diamond Push Up','triceps','home',2,1],
+['bb_squat','سكوات بالبار','Barbell Back Squat','quads','gym',2,1],
+['goblet','جوبلت سكوات','Goblet Squat','quads','home',1,1],
+['leg_press','ليج برس','Leg Press','quads','gym',1,1],
+['leg_ext','ليج اكستنشن','Leg Extension','quads','gym',1,0],
+['lunge','لانجز','Dumbbell Lunges','quads','home',1,1],
+['bulg','بلغاري سبليت سكوات','Bulgarian Split Squat','quads','home',3,1],
+['bw_squat','سكوات بوزن الجسم','Bodyweight Squat','quads','home',1,1],
+['rdl','رومانيان ديدلفت','Romanian Deadlift','hams','gym',2,1],
+['leg_curl','ليج كيرل','Leg Curl','hams','gym',1,0],
+['db_rdl','رومانيان ديدلفت دمبل','Dumbbell Romanian Deadlift','hams','home',1,1],
+['hip_thrust','هيب ثرست','Hip Thrust','glutes','gym',2,1],
+['glute_bridge','جلوت بريدج','Glute Bridge','glutes','home',1,0],
+['kickback','كابل كيك باك','Cable Glute Kickback','glutes','gym',2,0],
+['step_up','ستب أب','Dumbbell Step Up','glutes','home',1,1],
+['calf_st','سمانة واقف','Standing Calf Raise','calves','gym',1,0],
+['calf_bw','سمانة بوزن الجسم','Bodyweight Calf Raise','calves','home',1,0],
+['calf_seat','سمانة جالس','Seated Calf Raise','calves','gym',1,0],
+['plank','بلانك','Plank','abs','home',1,0],
+['crunch','كرنش','Crunches','abs','home',1,0],
+['leg_raise','رفع أرجل','Lying Leg Raise','abs','home',2,0],
+['russian','روسيان تويست','Russian Twist','abs','home',2,0],
+['bicycle','كرنش دراجة','Bicycle Crunch','abs','home',1,0],
+['cable_crunch','كرنش كابل','Cable Crunch','abs','gym',2,0],
+['mountain','متسلق الجبال','Mountain Climbers','abs','home',1,0],
+['treadmill','مشي سريع/جري على السير','Treadmill Running Workout','cardio','gym',1,0],
+['bike','عجلة ثابتة','Stationary Bike Workout','cardio','gym',1,0],
+['rope','نط الحبل','Jump Rope Workout','cardio','home',1,0],
+['burpee','بيربي','Burpees','cardio','home',2,0]
+];
+var EXI={};EX.forEach(function(e){EXI[e[0]]={id:e[0],ar:e[1],en:e[2],m:e[3],eq:e[4],lv:e[5],c:e[6]}});
+// sports: key, name, emoji, drills [ar,en,details]
+var SPORTS={
+football:{n:'كرة القدم',e:'⚽',d:[['جري بالكورة بين الأقماع','Football Dribbling Drills','10 دقايق'],['تمرير وتحكم','Football Passing and First Touch Drills','10 دقايق'],['عدو سريع متقطع','Sprint Interval Training Football','8 × 30 ثانية'],['سلم الرشاقة','Agility Ladder Drills','4 جولات'],['تسديد على المرمى','Football Shooting Drills','15 تسديدة']]},
+running:{n:'الجري',e:'🏃',d:[['جري خفيف','Easy Run Beginner Tips','20-40 دقيقة'],['جري متقطع (إنترفال)','Running Interval Workout','6 × دقيقة سريع'],['جري ثابت السرعة','Tempo Run Explained','20 دقيقة'],['عدو طلوع','Hill Sprints Workout','6 مرات'],['إطالة بعد الجري','Post Run Stretching Routine','8 دقايق']]},
+swim:{n:'السباحة',e:'🏊',d:[['سباحة حرة','Freestyle Swimming Technique','8 × 25م'],['سباحة صدر','Breaststroke Technique','6 × 25م'],['تمرين رجلين بالكيك بورد','Swimming Kickboard Drills','6 × 25م'],['سباحة ضهر','Backstroke Technique','6 × 25م']]},
+box:{n:'الملاكمة',e:'🥊',d:[['ملاكمة في الهواء','Shadow Boxing Beginner','3 جولات × 3 دقايق'],['جاب وكروس','Jab Cross Combination','3 جولات'],['ضرب الكيس','Heavy Bag Workout Beginner','4 جولات'],['نط الحبل','Boxing Jump Rope Workout','10 دقايق']]},
+bike:{n:'الدراجات',e:'🚴',d:[['ركوب ثابت','Cycling Endurance Ride Tips','30-60 دقيقة'],['ركوب إنترفال','Cycling Interval Training','8 × دقيقة']]},
+basket:{n:'كرة السلة',e:'🏀',d:[['دريبل','Basketball Dribbling Drills','10 دقايق'],['تسديد صح','Basketball Shooting Form','50 تسديدة'],['لاي أب','Basketball Layup Drill','20 مرة'],['حركة دفاع','Basketball Defensive Slide Drill','4 × 30 ثانية']]},
+volley:{n:'الكرة الطايرة',e:'🏐',d:[['استقبال وتمرير','Volleyball Passing Drills','10 دقايق'],['إرسال','Volleyball Serve Technique','20 إرسال'],['ضرب ساحق','Volleyball Spike Approach','15 مرة']]},
+tt:{n:'تنس الطاولة',e:'🏓',d:[['ضربة أمامية','Table Tennis Forehand Drive','100 ضربة'],['ضربة خلفية','Table Tennis Backhand Drive','100 ضربة'],['إرسال','Table Tennis Serve Basics','20 إرسال']]},
+tennis:{n:'التنس / الاسكواش',e:'🎾',d:[['ضربة أمامية','Tennis Forehand Technique','50 ضربة'],['ضربة خلفية','Tennis Backhand Technique','50 ضربة'],['حركة الأقدام','Tennis Footwork Drills','4 جولات']]},
+martial:{n:'فنون قتالية',e:'🥋',d:[['ركلات أساسية','Basic Martial Arts Kicks','3 × 10'],['تدريب حركات','Martial Arts Basics Workout at Home','15 دقيقة'],['إطالة ومرونة','Martial Arts Flexibility Stretching','10 دقايق']]},
+yoga:{n:'يوجا ومرونة',e:'🧘',d:[['تحية الشمس','Sun Salutation Yoga','10 دقايق'],['فتح الحوض','Yoga Hip Opening Stretches','8 دقايق'],['إطالة الرجل الخلفية','Hamstring Stretch Routine','5 دقايق']]},
+calis:{n:'كاليسثنكس (وزن الجسم)',e:'🤸',d:[['ضغط','Push Up Progression','4 × 10-20'],['عقلة','Pull Up Progression Beginner','4 × 5-10'],['ديبس','Parallel Bar Dips','4 × 8-12'],['سكوات','Bodyweight Squat','4 × 20'],['رفع أرجل','Hanging Leg Raise','3 × 10']]}
+};
+// foods: id, name, unit, kcal, p, c, f
+var FOODS={
+egg:['بيض','بيضة',78,6,0.6,5],ful:['فول مدمس','طبق صغير',165,11,25,1],baladi:['عيش بلدي','رغيف صغير',160,5,33,1],toast:['توست أسمر','شريحة',70,3,12,1],
+oats:['شوفان','4 معالق كبيرة (40 جم)',150,5,27,3],milk:['لبن','كوب',120,8,12,5],yog:['زبادي','علبة',100,6,8,4],qareesh:['جبنة قريش','100 جم',85,12,3,2],
+tuna:['تونة','علبة مصفاة',130,28,0,1],chicken:['صدور فراخ مشوية','100 جم',165,31,0,3.6],beef:['لحمة مشوية','100 جم',190,27,0,8],fish:['سمك مشوي','100 جم',130,22,0,4],
+rice:['رز','كوب مطبوخ',195,4,43,0.5],pasta:['مكرونة','كوب مطبوخ',220,8,43,1.3],potato:['بطاطس مسلوقة','150 جم',130,3,30,0.2],sweetp:['بطاطا','150 جم',135,2.5,31,0.2],
+lentil:['عدس','كوب مطبوخ',230,18,40,0.8],salad:['سلطة خضار','طبق',50,2,10,0.5],oil:['زيت زيتون','معلقة',120,0,0,14],veg:['خضار مطبوخة','طبق',80,3,15,1],
+banana:['موز','حبة',105,1.3,27,0.4],apple:['تفاح','حبة',95,0.5,25,0.3],dates:['تمر','3 حبات',70,0.6,18,0],nuts:['مكسرات','حفنة (30 جم)',180,6,6,16],
+pb:['زبدة فول سوداني','معلقة',95,4,3,8],hummus:['حمص مسلوق','نصف كوب',135,7,22,2],whey:['واي بروتين','سكوب',120,24,3,1.5],tameya:['طعمية','3 أقراص',200,8,18,11],
+koshary:['كشري','طبق صغير',400,12,70,8],molokhia:['ملوخية','طبق',120,5,10,7],cheese:['جبنة بيضا','50 جم',130,8,1,10]
+};
+// slots with pools. each pool: array of ids; pick first non-disliked, favorites first
+var SLOTS=[
+{n:'الفطار',e:'🍳',parts:[['egg','ful','qareesh','tameya'],['baladi','toast','oats'],['milk','yog']]},
+{n:'سناك',e:'🍌',parts:[['banana','apple','dates'],['yog','milk','nuts']]},
+{n:'الغدا',e:'🍛',parts:[['chicken','fish','beef','tuna','lentil'],['rice','pasta','potato','sweetp','koshary'],['salad','veg','molokhia']]},
+{n:'سناك قبل التمرين',e:'💪',parts:[['banana','dates','apple'],['whey','yog','pb','nuts']]},
+{n:'العشا',e:'🌙',parts:[['tuna','qareesh','egg','chicken','cheese'],['toast','baladi','potato'],['salad','veg']]}
+];

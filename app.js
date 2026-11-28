@@ -158,9 +158,10 @@ function rPlan(){if(!S.plan)return '<h2>الجدول</h2><div class="card">لس�
  var h='<h2>جدولك الأسبوعي</h2><div class="hint">نظام: '+SYS[S.plan.sys]+' • الهدف: '+GOALS[S.p.goal]+' • '+LVN[S.p.lv]+'</div><div class="hint">'+SYSD[S.plan.sys][0]+'</div>';var td=new Date().getDay();
  S.plan.days.forEach(function(d,di){var isT=d.wd==td,done=S.logs.some(function(l){return l.d==today()&&l.di==di});
   h+='<div class="card day'+(isT?' today':'')+'"><div class="dh"><b>'+WDN[d.wd]+(isT?' (النهارده)':'')+'</b><span>'+esc(d.name)+'</span></div>';
+  h+='<button class="sec" style="margin:0 0 8px" onclick="warmUp('+di+')">🔥 إحماء قبل التمرين</button>';
   d.items.forEach(function(it,ii){h+='<div class="ex"><div class="en"><b>'+esc(it.ar)+'</b><div class="sub">'+(it.m=='sport'||it.m=='cardio'?esc(it.reps):it.sets+' × '+esc(it.reps))+'</div></div><div class="ab">'+
    '<button onclick="playVid('+di+','+ii+')" title="فيديو">▶️</button>'+(it.id&&it.m!='cardio'&&it.reps.indexOf('ثانية')<0?'<button onclick="logSet('+di+','+ii+')" title="سجل">📝</button>':'')+(it.rest?'<button onclick="timer('+it.rest+')" title="راحة">⏱</button>':'')+(it.m!='sport'?'<button onclick="swap('+di+','+ii+')" title="غيّر">🔁</button>':'')+'<button onclick="editEx('+di+','+ii+')" title="عدّل">✏️</button><button onclick="delEx('+di+','+ii+')" title="احذف">🗑</button></div></div>'});
-  h+='<button class="sec" style="margin-bottom:8px" onclick="warmUp('+di+')">🔥 إحماء قبل التمرين</button><div class="dact"><button class="sec" onclick="addEx('+di+')">➕ تمرين</button><button class="'+(done?'sec':'big')+'" onclick="logDay('+di+')">'+(done?'✅ اتسجل النهارده':'✔️ خلصت تمرين النهارده')+'</button></div></div>'});
+  h+='<div class="dact"><button class="sec" onclick="addEx('+di+')">➕ تمرين</button><button class="'+(done?'sec':'big')+'" onclick="logDay('+di+')">'+(done?'✅ اتسجل النهارده':'✔️ خلصت تمرين النهارده')+'</button></div></div>'});
  h+='<button class="sec" onclick="saveMeGen()">🔄 اعمل الجدول من جديد</button>';return h}
 function saveMeGen(){genPlan();toast('اتعمل جدول جديد');render()}
 function playVid(di,ii){var it=S.plan.days[di].items[ii];if(it.id)vidEx(it.id);else vid(it.en)}
@@ -290,7 +291,7 @@ function askImport(t){var o;try{o=JSON.parse(t)}catch(e){toast('الملف ده 
 function doImport(){if(!BKP)return;try{var cur=localStorage.getItem('gymapp1');if(cur)localStorage.setItem('gymapp1_prev',cur);localStorage.setItem('gymapp1',JSON.stringify(BKP));S=load();applyTheme();closeModal();pushRem();go('me');toast('اتسترجعت البيانات ✅')}catch(e){toast('حصل خطأ في الاسترجاع')}BKP=null}
 
 /* ===== update notice ===== */
-var APPV=12,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.5',UPDM=0;
+var APPV=13,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.6',UPDM=0;
 function chkUpd(m){if(m)UPDM=1;
  if(window.Android&&Android.checkUpdate){try{Android.checkUpdate();return}catch(e){}}
  try{if(navigator.onLine===false){if(m){toast('محتاج نت عشان أتحقق من التحديث')}UPDM=0;return}

@@ -111,14 +111,31 @@ function rMe(){var p=S.p,h='<h2>بياناتي</h2><div class="card">';
  h+='<button class="big" onclick="saveMe(true)">✅ احفظ واعمل الجدول والنظام الغذائي</button><button class="sec" onclick="saveMe(false)">احفظ بياناتي بس</button>';
  h+='<h2>الإعدادات</h2><div class="card"><div>'+chip(S.set.theme=='dark',"setTheme('dark')",'🌙 ليلي')+chip(S.set.theme=='light',"setTheme('light')",'☀️ نهاري')+'</div>';
  var r=S.set.rem;h+='<label>تذكير بميعاد التمرين (في أيام تمرينك)</label><div class="row2"><input id="r_t" type="time" value="'+('0'+r.h).slice(-2)+':'+('0'+r.m).slice(-2)+'"><button class="sec" onclick="setRem()">'+(r.on?'تحديث التذكير':'فعّل التذكير')+'</button></div>'+(r.on?'<button class="sec" onclick="offRem()">🔕 ألغي التذكير</button><div class="hint">التذكير شغال الساعة '+('0'+r.h).slice(-2)+':'+('0'+r.m).slice(-2)+' في: '+remDays()+'</div>':'')+remExtra()+'</div>';
- h+='<div class="card"><label>عندك اقتراح أو مشكلة في التطبيق؟</label>'+'<div class="row2"><button class="sec" onclick="fbGo(\'s\')">💡 اكتب اقتراحك</button><button class="sec" onclick="fbGo(\'c\')">⚠️ بلّغ عن مشكلة</button></div>'+'<label style="margin-top:10px">عايز ترفق صورة (سكرين شوت)؟ اختارها الأول:</label>'+'<input type="file" id="fb_img" accept="image/*">'+'<div class="row2"><button class="sec" onclick="fbPic(\'s\')">📷 اقتراح + صورة</button><button class="sec" onclick="fbPic(\'c\')">⚠️ مشكلة + صورة</button></div></div>';h+=backupCard();h+='<button class="sec" onclick="resetAll()">🗑 مسح كل البيانات</button><div class="hint">كل بياناتك محفوظة على موبايلك بس، والتطبيق شغال بدون نت (النت بس لفتح فيديوهات الشرح).</div>';return h}
-function fbMsg(k){return k=='s'?'اقتراح لتطبيق Weider gym: ':'مشكلة أو شكوى عن تطبيق Weider gym: '}
-function fbUrl(k){return k=='s'?'https://wa.me/201010283884?text=%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD+%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82+Weider+gym%3A+':'https://wa.me/201010283884?text=%D9%85%D8%B4%D9%83%D9%84%D8%A9+%D8%A3%D9%88+%D8%B4%D9%83%D9%88%D9%89+%D8%B9%D9%86+%D8%AA%D8%B7%D8%A8%D9%8A%D9%82+Weider+gym%3A+'}
-function fbGo(k){var u=fbUrl(k);if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank')}
-function fbPic(k){var f=$('fb_img')&&$('fb_img').files&&$('fb_img').files[0];if(!f){toast('اختار الصورة الأول من تحت');return}var msg=fbMsg(k);
- if(window.Android&&Android.shareImage){var r=new FileReader();r.onload=function(){Android.shareImage(msg,r.result.split(',')[1])};r.onerror=function(){toast('مش قادر أقرا الصورة')};r.readAsDataURL(f);return}
- if(navigator.canShare){try{if(navigator.canShare({files:[f]})){navigator.share({files:[f],text:msg}).catch(function(){});return}}catch(e){}}
- fbGo(k);toast('الصورة مش بتتبعت لوحدها من هنا، ارفقها في واتساب بعد ما يفتح')}
+ h+=fbCard();h+=backupCard();h+='<button class="sec" onclick="resetAll()">🗑 مسح كل البيانات</button><div class="hint">كل بياناتك محفوظة على موبايلك بس، والتطبيق شغال بدون نت (النت بس لفتح فيديوهات الشرح).</div>';return h}
+var FBIMG=null,FBN='';
+function fbDraft(){try{return localStorage.getItem('fbd')||''}catch(e){return ''}}
+function fbTyp(v){try{localStorage.setItem('fbd',v)}catch(e){}}
+function fbCard(){return '<div class="card"><label>عندك اقتراح أو مشكلة في التطبيق؟ اكتبها هنا</label>'
++'<textarea id="fb_txt" rows="3" placeholder="اكتب اقتراحك أو المشكلة بالتفصيل..." oninput="fbTyp(this.value)">'+esc(fbDraft())+'</textarea>'
++'<div style="display:flex;gap:8px;align-items:center;margin-top:8px">'
++'<label for="fb_img" style="margin:0;padding:10px 14px;border:1px solid var(--br);border-radius:12px;font-size:14px;cursor:pointer;flex:0 0 auto">📷 صورة</label>'
++'<span id="fb_n" class="hint" style="margin:0;flex:1">'+(FBN?'مرفقة: '+esc(FBN):'مفيش صورة')+'</span>'
++'<button id="fb_x" class="sec" style="display:'+(FBN?'inline-block':'none')+';flex:0 0 auto;width:auto;margin:0;padding:9px 12px" onclick="fbClearImg()">✖</button></div>'
++'<input type="file" id="fb_img" accept="image/*" style="display:none" onchange="fbPick(this)">'
++'<div style="display:flex;gap:8px;margin-top:8px">'
++'<button class="big" style="margin:0;flex:1" onclick="fbSend(\'s\')">💡 ابعت اقتراح</button>'
++'<button class="big" style="margin:0;flex:1;background:linear-gradient(135deg,#d97706,#92400e)" onclick="fbSend(\'c\')">⚠️ ابعت مشكلة</button></div>'
++'<div class="hint">اللي بتكتبه فوق هو اللي بيتبعت على واتساب. لو فيه صورة: اختار واتساب من القائمة اللي هتفتح، وهتتبعت مع الكلام.</div></div>'}
+function fbPick(el){var f=el&&el.files&&el.files[0];if(!f)return;if(!/^image\//.test(f.type||'')){toast('اختار صورة بس');el.value='';return}FBIMG=f;FBN=f.name||'صورة';var n=$('fb_n'),x=$('fb_x');if(n)n.textContent='مرفقة: '+FBN;if(x)x.style.display='inline-block';toast('الصورة اتحددت ✅')}
+function fbClearImg(){FBIMG=null;FBN='';var n=$('fb_n'),x=$('fb_x'),i=$('fb_img');if(n)n.textContent='مفيش صورة';if(x)x.style.display='none';if(i)i.value=''}
+function fbMsg(k,t){return (k=='s'?'اقتراح لتطبيق Weider gym: ':'مشكلة أو شكوى عن تطبيق Weider gym: ')+(t||'')}
+function fbSend(k){var e=$('fb_txt'),t=e?String(e.value||'').trim():'';if(!t){toast('اكتب الاقتراح أو المشكلة الأول ✍️');try{e.focus()}catch(x){}return}
+ var msg=fbMsg(k,t);
+ if(FBIMG){if(window.Android&&Android.shareImage){var r=new FileReader();r.onload=function(){Android.shareImage(msg,String(r.result).split(',')[1])};r.onerror=function(){toast('مش قادر أقرا الصورة')};r.readAsDataURL(FBIMG);toast('اختار واتساب من القائمة');return}
+  if(navigator.canShare){try{if(navigator.canShare({files:[FBIMG]})){navigator.share({files:[FBIMG],text:msg}).catch(function(){});return}}catch(x){}}}
+ var u='https://wa.me/201010283884?text='+encodeURIComponent(msg);
+ if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank');
+ toast(FBIMG?'الصورة مش بتتبعت من المتصفح، ارفقها في واتساب':'بيفتح واتساب...')}
 function readMe(){var p=S.p;var g=function(i){var e=$(i);return e?e.value:null};if($('f_name')){p.name=g('f_name');p.age=+g('f_age')||'';p.h=+g('f_h')||'';p.w=+g('f_w')||'';p.routine=g('f_routine');['chest','waist','hips','arm','thigh','neck'].forEach(function(k){var v=+g('m_'+k);if(v)p.m[k]=v;else delete p.m[k]})}}
 function setP(k,v){readMe();S.p[k]=v;save();render()}
 function togDay(d){readMe();var a=S.p.days,i=a.indexOf(d);if(i>=0)a.splice(i,1);else a.push(d);save();render()}
@@ -273,7 +290,7 @@ function askImport(t){var o;try{o=JSON.parse(t)}catch(e){toast('الملف ده 
 function doImport(){if(!BKP)return;try{var cur=localStorage.getItem('gymapp1');if(cur)localStorage.setItem('gymapp1_prev',cur);localStorage.setItem('gymapp1',JSON.stringify(BKP));S=load();applyTheme();closeModal();pushRem();go('me');toast('اتسترجعت البيانات ✅')}catch(e){toast('حصل خطأ في الاسترجاع')}BKP=null}
 
 /* ===== update notice ===== */
-var APPV=6,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json';
+var APPV=7,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json';
 function chkUpd(){try{if(navigator.onLine===false)return;var c=window.AbortController?new AbortController():null,t=setTimeout(function(){try{c&&c.abort()}catch(e){}},6000);fetch(VURL+'?t='+Date.now(),{cache:'no-store',signal:c?c.signal:undefined}).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(t);if(!j||!(Number(j.v)>APPV))return;if(localStorage.getItem('updx')==String(j.v))return;showUpd(j)}).catch(function(){})}catch(e){}}
 function showUpd(j){try{if(document.getElementById('updb'))return;var d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;bottom:84px;z-index:70;background:#1b5fd1;color:#fff;border-radius:14px;padding:12px;direction:rtl;box-shadow:0 4px 18px #000a;font-size:15px';var android=!!window.Android;d.innerHTML='<b>🔔 في تحديث جديد'+(j.name?' ('+esc(String(j.name))+')':'')+'</b><div style="font-size:13px;margin:4px 0 8px">'+(android?'نزّله وثبّته فوق النسخة اللي عندك وبياناتك هتفضل زي ما هي.':'اضغط تحديث عشان تاخد آخر نسخة.')+'</div><div style="display:flex;gap:8px"><button id="updgo" style="flex:2;padding:10px;border:0;border-radius:10px;background:#fff;color:#1b5fd1;font-weight:bold">'+(android?'⬇️ حمّل التحديث':'🔄 حدّث')+'</button><button id="updno" style="flex:1;padding:10px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff">بعدين</button></div>';document.body.appendChild(d);document.getElementById('updno').onclick=function(){try{localStorage.setItem('updx',String(j.v))}catch(e){}d.remove()};document.getElementById('updgo').onclick=function(){if(android){if(Android.openUrl&&j.apk)Android.openUrl(j.apk)}else{var done=function(){location.reload()};try{(window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):Promise.resolve()).then(done,done)}catch(e){done()}}}}catch(e){}}
 window.onload=function(){S=load();applyTheme();pushRem();go(S.plan?'plan':'me');remBanner();setTimeout(chkUpd,1500)};document.addEventListener('visibilitychange',function(){if(!document.hidden)remBanner()});

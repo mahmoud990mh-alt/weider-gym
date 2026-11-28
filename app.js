@@ -12,8 +12,8 @@ pplul:[{n:'دفع',m:['chest','shoulders','triceps']},{n:'سحب',m:['back','bic
 bro:[{n:'صدر وتراي',m:['chest','triceps']},{n:'ضهر وباي',m:['back','biceps']},{n:'رجل',m:['quads','hams','calves']},{n:'أكتاف وبطن',m:['shoulders','abs']},{n:'ذراعين وبطن',m:['biceps','triceps','abs']}]
 };
 var S;
-function def(){return {p:{name:'',sex:'m',age:16,h:170,w:65,goal:'muscle',lv:1,eq:'gym',days:[6,1,3],gym:true,sports:[],routine:'',m:{},sys:'',fav:{}},plan:null,diet:null,logs:[],sets:{},weights:[],meas:[],set:{theme:'dark',rem:{on:false,h:17,m:0}}}}
-function load(){try{var s=JSON.parse(localStorage.getItem('gymapp1'));if(s&&s.p){var d=def();for(var k in d){if(!(k in s))s[k]=d[k]}return s}}catch(e){}return def()}
+function def(){return {p:{name:'',sex:'m',age:'',h:'',w:'',goal:'muscle',lv:1,eq:'gym',days:[6,1,3],gym:true,sports:[],routine:'',m:{},sys:'',fav:{}},plan:null,diet:null,logs:[],sets:{},weights:[],meas:[],set:{theme:'dark',rem:{on:false,h:17,m:0}}}}
+function load(){try{var s=JSON.parse(localStorage.getItem('gymapp1'));if(s&&s.p){var d=def();for(var k in d){if(!(k in s))s[k]=d[k]}if(s.p.age===16&&s.p.h===170&&s.p.w===65&&!s.p.name){s.p.age='';s.p.h='';s.p.w=''}return s}}catch(e){}return def()}
 function save(){try{localStorage.setItem('gymapp1',JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -97,9 +97,9 @@ function render(){var f={me:rMe,plan:rPlan,food:rFood,prog:rProg,lib:rLib}[TAB];
 function chip(on,fn,txt){return '<span class="chip'+(on?' on':'')+'" onclick="'+fn+'">'+txt+'</span>'}
 /* ME */
 function rMe(){var p=S.p,h='<h2>بياناتي</h2><div class="card">';
- h+='<label>الاسم</label><input id="f_name" value="'+esc(p.name)+'" placeholder="حودا">';
+ h+='<label>الاسم</label><input id="f_name" value="'+esc(p.name)+'">';
  h+='<label>النوع</label><div>'+chip(p.sex=='m',"setP('sex','m')",'ذكر')+chip(p.sex=='f',"setP('sex','f')",'أنثى')+'</div>';
- h+='<div class="row3"><div><label>السن</label><input id="f_age" type="number" value="'+p.age+'"></div><div><label>الطول (سم)</label><input id="f_h" type="number" value="'+p.h+'"></div><div><label>الوزن (كجم)</label><input id="f_w" type="number" step="0.1" value="'+p.w+'"></div></div></div>';
+ h+='<div class="row3"><div><label>السن</label><input id="f_age" type="number" value="'+(p.age||'')+'"></div><div><label>الطول (سم)</label><input id="f_h" type="number" value="'+(p.h||'')+'"></div><div><label>الوزن (كجم)</label><input id="f_w" type="number" step="0.1" value="'+(p.w||'')+'"></div></div></div>';
  h+='<div class="card"><label>قياسات الجسم (سم) - اختياري</label><div class="row3">';[['chest','الصدر'],['waist','الوسط'],['hips','الحوض'],['arm','الذراع'],['thigh','الفخذ'],['neck','الرقبة']].forEach(function(x){h+='<div><label>'+x[1]+'</label><input id="m_'+x[0]+'" type="number" step="0.1" value="'+(p.m[x[0]]||'')+'"></div>'});h+='</div></div>';
  h+='<div class="card"><label>هدفك</label><div>';for(var g in GOALS)h+=chip(p.goal==g,"setP('goal','"+g+"')",GOALS[g]);h+='</div><label>مستواك</label><div>';for(var l=1;l<=3;l++)h+=chip(p.lv==l,"setP('lv',"+l+")",LVN[l]);h+='</div><label>بتتمرن فين؟</label><div>'+chip(p.eq=='gym',"setP('eq','gym')",'في الجيم')+chip(p.eq=='home',"setP('eq','home')",'في البيت')+'</div></div>';
  h+='<div class="card"><label>أيام التمرين في الأسبوع ('+p.days.length+' أيام)</label><div>';WDORDER.forEach(function(d){h+=chip(p.days.indexOf(d)>=0,'togDay('+d+')',WDN[d])});h+='</div>';
@@ -111,15 +111,17 @@ function rMe(){var p=S.p,h='<h2>بياناتي</h2><div class="card">';
  h+='<button class="big" onclick="saveMe(true)">✅ احفظ واعمل الجدول والنظام الغذائي</button><button class="sec" onclick="saveMe(false)">احفظ بياناتي بس</button>';
  h+='<h2>الإعدادات</h2><div class="card"><div>'+chip(S.set.theme=='dark',"setTheme('dark')",'🌙 ليلي')+chip(S.set.theme=='light',"setTheme('light')",'☀️ نهاري')+'</div>';
  var r=S.set.rem;h+='<label>تذكير بميعاد التمرين (في أيام تمرينك)</label><div class="row2"><input id="r_t" type="time" value="'+('0'+r.h).slice(-2)+':'+('0'+r.m).slice(-2)+'"><button class="sec" onclick="setRem()">'+(r.on?'تحديث التذكير':'فعّل التذكير')+'</button></div>'+(r.on?'<button class="sec" onclick="offRem()">🔕 ألغي التذكير</button><div class="hint">التذكير شغال الساعة '+('0'+r.h).slice(-2)+':'+('0'+r.m).slice(-2)+' في: '+remDays()+'</div>':'')+remExtra()+'</div>';
- h+=backupCard();h+='<button class="sec" onclick="resetAll()">🗑 مسح كل البيانات</button><div class="hint">كل بياناتك محفوظة على موبايلك بس، والتطبيق شغال بدون نت (النت بس لفتح فيديوهات الشرح).</div>';return h}
-function readMe(){var p=S.p;var g=function(i){var e=$(i);return e?e.value:null};if($('f_name')){p.name=g('f_name');p.age=+g('f_age')||p.age;p.h=+g('f_h')||p.h;p.w=+g('f_w')||p.w;p.routine=g('f_routine');['chest','waist','hips','arm','thigh','neck'].forEach(function(k){var v=+g('m_'+k);if(v)p.m[k]=v;else delete p.m[k]})}}
+ h+='<div class="card"><label>عندك اقتراح أو مشكلة في التطبيق؟</label><div class="row2"><button class="sec" onclick="suggest()">💡 اكتب اقتراحك</button><button class="sec" onclick="complain()">⚠️ بلّغ عن مشكلة</button></div></div>';h+=backupCard();h+='<button class="sec" onclick="resetAll()">🗑 مسح كل البيانات</button><div class="hint">كل بياناتك محفوظة على موبايلك بس، والتطبيق شغال بدون نت (النت بس لفتح فيديوهات الشرح).</div>';return h}
+function complain(){var u='https://wa.me/201010283884?text=%D9%85%D8%B4%D9%83%D9%84%D8%A9+%D8%A3%D9%88+%D8%B4%D9%83%D9%88%D9%89+%D8%B9%D9%86+%D8%AA%D8%B7%D8%A8%D9%8A%D9%82+Weider+gym%3A+';if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank')}
+function suggest(){var u='https://wa.me/201010283884?text=%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD+%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82+Weider+gym%3A+';if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank')}
+function readMe(){var p=S.p;var g=function(i){var e=$(i);return e?e.value:null};if($('f_name')){p.name=g('f_name');p.age=+g('f_age')||'';p.h=+g('f_h')||'';p.w=+g('f_w')||'';p.routine=g('f_routine');['chest','waist','hips','arm','thigh','neck'].forEach(function(k){var v=+g('m_'+k);if(v)p.m[k]=v;else delete p.m[k]})}}
 function setP(k,v){readMe();S.p[k]=v;save();render()}
 function togDay(d){readMe();var a=S.p.days,i=a.indexOf(d);if(i>=0)a.splice(i,1);else a.push(d);save();render()}
 function togGym(){readMe();S.p.gym=!S.p.gym;save();render()}
 function togSport(k){readMe();var a=S.p.sports,i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);save();render()}
 function togFav(f){readMe();var s=S.p.fav[f]||0;s=s==0?1:(s==1?-1:0);if(s)S.p.fav[f]=s;else delete S.p.fav[f];save();render()}
 function saveMe(gen){readMe();var p=S.p;if(!p.days.length){toast('اختار يوم تمرين واحد على الأقل');return}if(!p.gym&&!p.sports.length)p.gym=true;
- var lastW=S.weights.length?S.weights[S.weights.length-1]:null;if(!lastW||lastW.d!=today()||lastW.w!=p.w){if(!lastW||lastW.w!=p.w||lastW.d!=today())addW(p.w,true)}
+ if(p.w){var lastW=S.weights.length?S.weights[S.weights.length-1]:null;if(!lastW||lastW.d!=today()||lastW.w!=p.w){if(!lastW||lastW.w!=p.w||lastW.d!=today())addW(p.w,true)}}
  save();if(gen){genPlan();genDiet();toast('تم عمل الجدول والنظام الغذائي ✅');go('plan')}else{toast('اتحفظت ✅')}}
 function addW(w,silent){S.weights=S.weights.filter(function(x){return x.d!=today()});S.weights.push({d:today(),w:+w});S.weights.sort(function(a,b){return a.d<b.d?-1:1});save()}
 function setTheme(t){readMe();S.set.theme=t;save();applyTheme();render()}

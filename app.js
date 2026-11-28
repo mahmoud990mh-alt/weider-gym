@@ -255,14 +255,46 @@ function prBest(id){var arr=S.sets[id]||[],b=null;arr.forEach(function(x){if(!b|
 function prLine(id){var b=prBest(id);return b&&b.w>0?'<div class="hint">🏆 أفضل رقم ليك: '+b.w+' كجم × '+b.r+'</div>':''}
 function prFx(id,w,r,kind){var old=document.getElementById('prfx');if(old)old.remove();var nm=(typeof EXI!='undefined'&&EXI[id])?EXI[id].ar:'';var d=document.createElement('div');d.id='prfx';d.style.cssText='position:fixed;left:12px;right:12px;top:70px;z-index:60;background:linear-gradient(135deg,#ffd400,#ff9d00);color:#000;border-radius:16px;padding:16px;text-align:center;font-weight:bold;font-size:18px;box-shadow:0 6px 24px #000a;direction:rtl';d.innerHTML='🏆 رقم قياسي جديد!<div style="font-size:15px;margin-top:6px">'+esc(nm)+': '+w+' كجم × '+r+'</div><div style="font-size:13px;margin-top:4px;font-weight:normal">'+(kind=='w'?'ده أتقل وزن رفعته للتمرين ده':'أحسن أداء ليك للتمرين ده')+'</div>';d.onclick=function(){d.remove()};document.body.appendChild(d);try{beep()}catch(e){}setTimeout(function(){if(d.parentNode)d.remove()},4500)}
 /* ===== Warm-up ===== */
-function rnd25(x){return Math.max(0,Math.round(x/2.5)*2.5)}
-function warmUp(di){var d=S.plan.days[di],txt=d.name+' '+d.items.map(function(i){return i.ar}).join(' ');
- var gen=['٥ دقايق مشي سريع أو دراجة خفيفة لحد ما جسمك يسخن'];var kind='';
- if(/رجل|أرجل|ارجل|فخذ|سكوات|ليج|ليغ/.test(txt))kind='legs';else if(/ظهر|سحب|باك|تجديف|ديدلفت|لات|باي/.test(txt))kind='pull';else if(/صدر|كتف|دفع|بنش|ترايسبس|بوش/.test(txt))kind='push';
- var sp={legs:['سكوات بوزن الجسم ١٥ مرة','لانجز خفيف ١٠ مرات لكل رجل','جسر الحوض ١٢ مرة','دوران الكاحل والركبة ١٠ مرات'],pull:['دوران الكتفين للأمام والخلف ١٥ مرة','قطة وجمل (Cat-Cow) ١٠ مرات','سحب خفيف بالمطاط أو لات بول بوزن خفيف ١٢ مرة','تعليق على البار ٢٠ ثانية'],push:['دوران الكتفين للأمام والخلف ١٥ مرة','فتح الصدر بالإيدين ١٠ مرات','ضغط حيطة أو ضغط عادي خفيف ١٠ مرات','دوران المعصم ١٠ مرات'],'':['حركات مرونة للمفاصل كلها ٣ دقايق','١٠ سكوات بوزن الجسم','١٠ ضغط خفيف']}[kind];
- var first=null;d.items.forEach(function(it){if(!first&&it.id&&it.m!='cardio'&&it.m!='sport'&&String(it.reps).indexOf('ثانية')<0)first=it});
- var h='<h3>🔥 إحماء: '+esc(d.name)+'</h3><div class="hint">علّم على كل خطوة لما تخلصها</div>';
+var WUM={
+chest:['دوران الكتفين للأمام والخلف ١٥ مرة','فتح الصدر بالإيدين (Chest Openers) ١٠ مرات','ضغط حيطة خفيف ١٠ مرات','دوران المعصم ١٠ مرات'],
+back:['قطة وجمل (Cat-Cow) ١٠ مرات','دوران الكتفين ١٥ مرة','تعليق على البار ٢٠ ثانية','سحب بالمطاط أو لات بول خفيف ١٢ مرة'],
+shoulders:['دوران الكتفين للأمام والخلف ١٥ مرة','لف الجذع يمين وشمال ١٠ مرات','دوران الذراع بالكامل ١٠ مرات لكل ناحية','رفع الإيدين فاضي (Arm Circles) ١٥ ثانية'],
+biceps:['دوران الكوع بوزن خفيف ١٢ مرة','فتح وإغلاق الكف ١٥ مرة','مرجحة الذراع الأمامية ١٠ مرات'],
+triceps:['دوران الكوع ١٢ مرة','ضغط حيطة ضيق ٨ مرات','فتح الصدر والإيدين ورا ١٠ مرات'],
+quads:['سكوات بوزن الجسم ١٥ مرة','لانجز خفيف ١٠ مرات لكل رجل','دوران الركبة والكاحل ١٠ مرات'],
+hams:['جسر الحوض ١٢ مرة','مرجحة الرجل للأمام والخلف ١٠ مرات لكل رجل','انحناء خفيف بالظهر مستقيم ١٠ مرات'],
+glutes:['جسر الحوض ١٥ مرة','سكوات بوزن الجسم ١٢ مرة','مشي بالمطاط (Monster Walk) ١٠ خطوات'],
+calves:['رفع على الأصابع ١٥ مرة','دوران الكاحل ١٠ مرات لكل ناحية','نط خفيف على الأصابع ٢٠ مرة'],
+abs:['لف الجذع ١٠ مرات','تمرين بطن خفيف ١٠ مرات','بلانك خفيف ٢٠ ثانية'],
+cardio:['مشي سريع أو دراجة ٥ دقايق','جري خفيف في المكان دقيقة']
+};
+var SPWU={
+football:['جري خفيف ٣ دقايق','تحريك الحوض والركبة والكاحل','عدو خفيف ٣ مرات × ٢٠ متر','تحكم في الكورة ولمس سريع دقيقة','إطالة السمانة والفخذ'],
+running:['مشي سريع ٢ دقيقة','جري خفيف ٣ دقايق','دوران الكاحل والركبة','جري متدرج السرعة ٣ مرات × ٣٠ ثانية'],
+swim:['دوران الكتف الكامل ١٥ مرة لكل ذراع','دوران الجذع ١٠ مرات','إطالة الصدر والضهر ٣٠ ثانية','سباحة خفيفة ١٠٠ متر'],
+box:['نط الحبل دقيقة','تحريك الكتفين والخصر','ظل ملاكمة خفيف دقيقة','دوران المعصم ولف الكتف'],
+bike:['٥ دقايق على الدراجة بجهد خفيف','دوران الورك والركبة','إطالة الفخذ الأمامي والخلفي'],
+basket:['جري خفيف ٣ دقايق','نط عمودي ١٠ مرات','تحريك الكاحل والركبة','تمرير الكورة دقيقة'],
+volley:['جري خفيف دقيقتين','دوران الكتفين والذراعين','نط خفيف ١٠ مرات','تحريك المعصم والأصابع'],
+tt:['تحريك المعصم والكتف','جري خفيف دقيقة','تحريك الجذع يمين وشمال'],
+tennis:['جري خفيف ٣ دقايق','دوران الكتف الكامل ١٥ مرة','دوران الجذع والخصر','تحريك المعصم والكوع'],
+martial:['نط الحبل دقيقة','تحريك الرقبة والكتفين','سكوات خفيف ١٠ مرات','رفع الركبة ١٥ مرة'],
+yoga:['تنفس عميق دقيقة','تحريك الرقبة والكتفين','قطة وجمل ٨ مرات','إطالة الورك ٣٠ ثانية'],
+calis:['جري خفيف دقيقتين','دوران الكتفين والكوع','سكوات بوزن الجسم ١٠ مرات','ضغط خفيف ٨ مرات']
+};
+function dayMuscles(d){var seen={},out=[];d.items.forEach(function(it){if(it.m=='sport'||it.m=='cardio'||!WUM[it.m])return;if(!seen[it.m]){seen[it.m]=1;out.push(it.m)}});return out}
+function sportKey(d){for(var k in SPORTS)if(d.name.indexOf(SPORTS[k].n)>=0)return k;return ''}
+function warmUp(di){var d=S.plan.days[di],sp=[],lbl='';
+ var gen=['٥ دقايق مشي سريع أو دراجة خفيفة لحد ما جسمك يسخن'];
+ if(d.type=='sport'){var k=sportKey(d);sp=(SPWU[k]||['تحريك كل المفاصل ٣ دقايق','جري خفيف في المكان دقيقة']).slice()}
+ else{var ms=dayMuscles(d);var hasCardio=d.items.some(function(it){return it.m=='cardio'});
+  if(ms.length){ms.forEach(function(m){sp=sp.concat(WUM[m].slice(0,2))});lbl='العضلات النهارده: '+ms.map(function(m){return MUSCLES[m]}).join(' • ')}
+  else if(hasCardio){sp=['جري خفيف في المكان دقيقة','تحريك المفاصل كلها ٣ دقايق']}
+  else{sp=['حركات مرونة للمفاصل كلها ٣ دقايق','١٠ سكوات بوزن الجسم','١٠ ضغط خفيف']}}
+ var _u={};sp=sp.filter(function(t){if(_u[t])return false;_u[t]=1;return true}).slice(0,8);
+ var h='<h3>🔥 إحماء: '+esc(d.name)+'</h3>'+(lbl?'<div class="hint">'+esc(lbl)+'</div>':'')+'<div class="hint">علّم على كل خطوة لما تخلصها</div>';
  gen.concat(sp).forEach(function(t,i){h+='<label class="wu" style="display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px"><input type="checkbox" style="width:22px;height:22px"><span>'+t+'</span></label>'});
+ var first=null;d.items.forEach(function(it){if(!first&&it.id&&it.m!='cardio'&&it.m!='sport'&&String(it.reps).indexOf('ثانية')<0)first=it});
  if(first){var b=prBest(first.id),arr=S.sets[first.id]||[],lw=arr.length?arr[arr.length-1].w:0,w0=lw||(b?b.w:0);
   h+='<div class="card" style="margin-top:8px"><b>مجموعات تسخين لأول تمرين: '+esc(first.ar)+'</b>';
   if(w0>0)h+='<div class="hint">على حسب آخر وزن ليك ('+w0+' كجم)</div><label class="wu" style="display:flex;gap:10px;align-items:center;padding:6px 0"><input type="checkbox" style="width:22px;height:22px"><span>'+rnd25(w0*.4)+' كجم × ١٠ مرات (خفيفة)</span></label><label class="wu" style="display:flex;gap:10px;align-items:center;padding:6px 0"><input type="checkbox" style="width:22px;height:22px"><span>'+rnd25(w0*.6)+' كجم × ٦ مرات</span></label><label class="wu" style="display:flex;gap:10px;align-items:center;padding:6px 0"><input type="checkbox" style="width:22px;height:22px"><span>'+rnd25(w0*.8)+' كجم × ٣ مرات</span></label><div class="hint">راحة ٣٠ ثانية بين المجموعات، وبعدها ابدأ مجموعاتك الحقيقية.</div>';
@@ -291,7 +323,7 @@ function askImport(t){var o;try{o=JSON.parse(t)}catch(e){toast('الملف ده 
 function doImport(){if(!BKP)return;try{var cur=localStorage.getItem('gymapp1');if(cur)localStorage.setItem('gymapp1_prev',cur);localStorage.setItem('gymapp1',JSON.stringify(BKP));S=load();applyTheme();closeModal();pushRem();go('me');toast('اتسترجعت البيانات ✅')}catch(e){toast('حصل خطأ في الاسترجاع')}BKP=null}
 
 /* ===== update notice ===== */
-var APPV=13,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.6',UPDM=0;
+var APPV=14,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.7',UPDM=0;
 function chkUpd(m){if(m)UPDM=1;
  if(window.Android&&Android.checkUpdate){try{Android.checkUpdate();return}catch(e){}}
  try{if(navigator.onLine===false){if(m){toast('محتاج نت عشان أتحقق من التحديث')}UPDM=0;return}

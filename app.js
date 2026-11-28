@@ -131,7 +131,7 @@ function fbClearImg(){FBIMG=null;FBN='';var n=$('fb_n'),x=$('fb_x'),i=$('fb_img'
 function fbMsg(k,t){return (k=='s'?'اقتراح لتطبيق Weider gym: ':'مشكلة أو شكوى عن تطبيق Weider gym: ')+(t||'')}
 function fbSend(k){var e=$('fb_txt'),t=e?String(e.value||'').trim():'';if(!t){toast('اكتب الاقتراح أو المشكلة الأول ✍️');try{e.focus()}catch(x){}return}
  var msg=fbMsg(k,t);
- if(FBIMG){if(window.Android&&Android.shareImage){var r=new FileReader();r.onload=function(){Android.shareImage(msg,String(r.result).split(',')[1])};r.onerror=function(){toast('مش قادر أقرا الصورة')};r.readAsDataURL(FBIMG);toast('اختار واتساب من القائمة');return}
+ if(FBIMG){if(window.Android&&Android.shareImage){var r=new FileReader();r.onload=function(){Android.shareImage(msg,String(r.result).split(',')[1])};r.onerror=function(){toast('مش قادر أقرا الصورة')};r.readAsDataURL(FBIMG);toast('بيفتح واتساب مع الصورة...');return}
   if(navigator.canShare){try{if(navigator.canShare({files:[FBIMG]})){navigator.share({files:[FBIMG],text:msg}).catch(function(){});return}}catch(x){}}}
  var u='https://wa.me/201010283884?text='+encodeURIComponent(msg);
  if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank');
@@ -290,7 +290,7 @@ function askImport(t){var o;try{o=JSON.parse(t)}catch(e){toast('الملف ده 
 function doImport(){if(!BKP)return;try{var cur=localStorage.getItem('gymapp1');if(cur)localStorage.setItem('gymapp1_prev',cur);localStorage.setItem('gymapp1',JSON.stringify(BKP));S=load();applyTheme();closeModal();pushRem();go('me');toast('اتسترجعت البيانات ✅')}catch(e){toast('حصل خطأ في الاسترجاع')}BKP=null}
 
 /* ===== update notice ===== */
-var APPV=10,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.3',UPDM=0;
+var APPV=11,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.4',UPDM=0;
 function chkUpd(m){if(m)UPDM=1;
  if(window.Android&&Android.checkUpdate){try{Android.checkUpdate();return}catch(e){}}
  try{if(navigator.onLine===false){if(m){toast('محتاج نت عشان أتحقق من التحديث')}UPDM=0;return}

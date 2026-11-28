@@ -290,18 +290,21 @@ function askImport(t){var o;try{o=JSON.parse(t)}catch(e){toast('الملف ده 
 function doImport(){if(!BKP)return;try{var cur=localStorage.getItem('gymapp1');if(cur)localStorage.setItem('gymapp1_prev',cur);localStorage.setItem('gymapp1',JSON.stringify(BKP));S=load();applyTheme();closeModal();pushRem();go('me');toast('اتسترجعت البيانات ✅')}catch(e){toast('حصل خطأ في الاسترجاع')}BKP=null}
 
 /* ===== update notice ===== */
-var APPV=9,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.2',UPDM=0;
+var APPV=10,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.6.3',UPDM=0;
 function chkUpd(m){if(m)UPDM=1;
  if(window.Android&&Android.checkUpdate){try{Android.checkUpdate();return}catch(e){}}
  try{if(navigator.onLine===false){if(m){toast('محتاج نت عشان أتحقق من التحديث')}UPDM=0;return}
   var c=window.AbortController?new AbortController():null,t=setTimeout(function(){try{c&&c.abort()}catch(e){}},8000);
   fetch(VURL+'?t='+Date.now(),{cache:'no-store',signal:c?c.signal:undefined}).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(t);onUpdResult(j?JSON.stringify(j):'')}).catch(function(){clearTimeout(t);onUpdResult('')})}catch(e){onUpdResult('')}}
 function onUpdResult(raw){var j=null;try{j=JSON.parse(String(raw||''))}catch(e){}
- if(!j||!j.v){if(UPDM)toast('مش عارف أوصل للسيرفر، جرب تاني بعد شوية');UPDM=0;return}
+ if(!j||!j.v){updSave(0,'');if(UPDM)toast('مش عارف أوصل للسيرفر، جرب تاني بعد شوية');UPDM=0;return}
+ updSave(1,j.v);
  if(Number(j.v)>APPV){showUpd(j,UPDM)}else if(UPDM){toast('أنت على آخر إصدار ('+APPN+') ✅')}
  UPDM=0}
+function updSave(ok,v){try{localStorage.setItem('updlast',JSON.stringify({t:Date.now(),ok:ok,v:String(v||'')}))}catch(e){}}
+function updLast(){try{var l=JSON.parse(localStorage.getItem('updlast')||'null');return (l&&l.t)?l:null}catch(e){return null}}
 window.onUpdResult=onUpdResult;
 function updManual(){toast('بتحقق من التحديث...');chkUpd(1)}
-function verCard(){return '<div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:14px">الإصدار '+APPN+'</b><div class="hint" style="margin:2px 0 0">لو في نسخة أحدث هيظهرلك إشعار تحديث لوحده</div></div><button class="sec" style="width:auto;margin:0;padding:10px 14px" onclick="updManual()">🔄 تحقق</button></div></div>'}
+function verCard(){var l=updLast(),ln='لسه محصلش فحص';if(l){var d=new Date(l.t),hh=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);ln=l.ok?('آخر فحص '+hh+' — أحدث نسخة '+l.v+' ✅'):('آخر فحص '+hh+' — مفيش اتصال بالسيرفر ⚠️')}return '<div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:14px">الإصدار '+APPN+'</b><div class="hint" style="margin:2px 0 0">'+esc(ln)+'</div></div><button class="sec" style="width:auto;margin:0;padding:10px 14px" onclick="updManual()">🔄 تحقق</button></div></div>'}
 function showUpd(j,force){try{if(document.getElementById('updb'))return;if(!force&&localStorage.getItem('updx')==String(j.v))return;var d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;bottom:84px;z-index:70;background:#1b5fd1;color:#fff;border-radius:14px;padding:12px;direction:rtl;box-shadow:0 4px 18px #000a;font-size:15px';var android=!!window.Android;d.innerHTML='<b>🔔 في تحديث جديد'+(j.name?' ('+esc(String(j.name))+')':'')+'</b><div style="font-size:13px;margin:4px 0 8px">'+(android?'نزّله وثبّته فوق النسخة اللي عندك وبياناتك هتفضل زي ما هي.':'اضغط تحديث عشان تاخد آخر نسخة.')+'</div><div style="display:flex;gap:8px"><button id="updgo" style="flex:2;padding:10px;border:0;border-radius:10px;background:#fff;color:#1b5fd1;font-weight:bold">'+(android?'⬇️ حمّل التحديث':'🔄 حدّث')+'</button><button id="updno" style="flex:1;padding:10px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff">بعدين</button></div>';document.body.appendChild(d);document.getElementById('updno').onclick=function(){try{localStorage.setItem('updx',String(j.v))}catch(e){}d.remove()};document.getElementById('updgo').onclick=function(){if(android){if(Android.openUrl&&j.apk)Android.openUrl(j.apk)}else{var done=function(){location.reload()};try{(window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):Promise.resolve()).then(done,done)}catch(e){done()}}}}catch(e){}}
 window.onload=function(){S=load();applyTheme();pushRem();go(S.plan?'plan':'me');remBanner();setTimeout(chkUpd,1500)};document.addEventListener('visibilitychange',function(){if(!document.hidden){remBanner();if(!document.getElementById('updb'))setTimeout(function(){chkUpd()},900)}});

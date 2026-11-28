@@ -67,7 +67,7 @@ function genPlan(){var p=S.p,D=p.days.slice().sort(function(a,b){return WDORDER.
    t.m.forEach(function(m){var k=per;if(m=='abs'||m=='calves')k=Math.min(k,2);if(m=='abs'&&t.m.length>=5)k=1;pickEx(m,k,v,p).forEach(function(e){items.push(mkItem(e,p))})});
    if(p.goal=='fat'){var c=pickEx('cardio',1,gi,p)[0];if(c)items.push(mkItem(c,p))}
    days.push({wd:wd,type:'gym',name:t.n,items:items})}});
- S.plan={sys:p.sys,days:days,at:today()};save()}
+ S.plan={sys:p.sys,days:days,at:today()};save();pushRem()}
 /* diet */
 function calc(){var p=S.p,w=+p.w||60,h=+p.h||165,a=+p.age||16;var bmr=10*w+6.25*h-5*a+(p.sex=='f'?-161:5);var n=p.days.length;var af=n==0?1.2:(n<=2?1.375:(n<=4?1.55:1.725));var tdee=bmr*af;var adj={muscle:300,fat:-500,strength:150,fit:0}[p.goal];var kcal=Math.round((tdee+adj)/10)*10;var pk={muscle:1.8,fat:2.0,strength:1.8,fit:1.6}[p.goal];var pr=Math.round(w*pk);var fat=Math.round(kcal*0.25/9);var carb=Math.max(0,Math.round((kcal-pr*4-fat*9)/4));var bmi=w/Math.pow(h/100,2);return {bmr:Math.round(bmr),tdee:Math.round(tdee),kcal:kcal,p:pr,c:carb,f:fat,water:Math.round(w*0.035*10)/10,bmi:Math.round(bmi*10)/10}}
 function pickFood(pool){var fav=S.p.fav;var ok=pool.filter(function(f){return fav[f]!=-1});if(!ok.length)ok=pool;for(var i=0;i<ok.length;i++)if(fav[ok[i]]==1)return ok[i];return ok[0]}
@@ -105,12 +105,12 @@ function rMe(){var p=S.p,h='<h2>بياناتي</h2><div class="card">';
  h+='<div class="card"><label>أيام التمرين في الأسبوع ('+p.days.length+' أيام)</label><div>';WDORDER.forEach(function(d){h+=chip(p.days.indexOf(d)>=0,'togDay('+d+')',WDN[d])});h+='</div>';
  h+='<label>بتمارس إيه؟ (تقدر تختار أكتر من واحد)</label><div>'+chip(p.gym,'togGym()','🏋️ حديد / جيم');for(var k in SPORTS)h+=chip(p.sports.indexOf(k)>=0,"togSport('"+k+"')",SPORTS[k].e+' '+SPORTS[k].n);h+='</div></div>';
  var nG=gymDayCount(p),sg=suggestions(Math.max(nG,1),p.lv,p.goal);if(sg.indexOf(p.sys)<0)p.sys=sg[0];
- if(nG>0){h+='<div class="card"><label>اختار نظام التمرين (مرتبين من الأنسب ليك على حسب '+' أيام حديد ومستوى '+LVN[p.lv]+' وهدفك)</label><div>';sg.forEach(function(s,i){h+=chip(p.sys==s,"setP('sys','"+s+"')",SYS[s]+(i==0?' ⭐ الأنسب':''))});h+='</div><div class="hint">'+SYSD[p.sys][0]+'</div>'+(nG<SYSD[p.sys][1]||nG>SYSD[p.sys][2]?'<div class="hint">⚠️ النظام ده أنسب لـ '+SYSD[p.sys][1]+' لـ '+SYSD[p.sys][2]+' أيام حديد، وإنت اخترت '+nG+'. هيشتغل بردو والجدول هيتظبط على أيامك.</div>':'')+'</div>'}
+ if(nG>0){h+='<div class="card"><label>اختار نظام التمرين (مرتبين من الأنسب ليك على حسب '+nG+' أيام حديد ومستوى '+LVN[p.lv]+' وهدفك)</label><div>';sg.forEach(function(s,i){h+=chip(p.sys==s,"setP('sys','"+s+"')",SYS[s]+(i==0?' ⭐ الأنسب':''))});h+='</div><div class="hint">'+SYSD[p.sys][0]+'</div>'+(nG<SYSD[p.sys][1]||nG>SYSD[p.sys][2]?'<div class="hint">⚠️ النظام ده أنسب لـ '+SYSD[p.sys][1]+' لـ '+SYSD[p.sys][2]+' أيام حديد، وإنت اخترت '+nG+'. هيشتغل بردو والجدول هيتظبط على أيامك.</div>':'')+'</div>'}
  h+='<div class="card"><label>نظام تمرينك الحالي (اكتبه لو عايز)</label><textarea id="f_routine" rows="2" placeholder="مثلا: 3 أيام صدر وضهر ورجل...">'+esc(p.routine)+'</textarea></div>';
  h+='<div class="card"><label>أكلاتك: دوس مرة = مفضلة ⭐ ، مرتين = مش بحبها 🚫</label><div>';for(var f in FOODS){var s=p.fav[f]||0;h+='<span class="chip'+(s==1?' on':'')+(s==-1?' bad':'')+'" onclick="togFav(\''+f+'\')">'+(s==1?'⭐ ':(s==-1?'🚫 ':''))+FOODS[f][0]+'</span>'}h+='</div></div>';
  h+='<button class="big" onclick="saveMe(true)">✅ احفظ واعمل الجدول والنظام الغذائي</button><button class="sec" onclick="saveMe(false)">احفظ بياناتي بس</button>';
  h+='<h2>الإعدادات</h2><div class="card"><div>'+chip(S.set.theme=='dark',"setTheme('dark')",'🌙 ليلي')+chip(S.set.theme=='light',"setTheme('light')",'☀️ نهاري')+'</div>';
- var r=S.set.rem;h+='<label>تذكير بميعاد التمرين (في أيام تمرينك)</label><div class="row2"><input id="r_t" type="time" value="'+('0'+r.h).slice(-2)+':'+('0'+r.m).slice(-2)+'"><button class="sec" onclick="setRem()">'+(r.on?'تحديث التذكير':'فعّل التذكير')+'</button></div>'+(window.Android?'':'<div class="hint">⚠️ التذكير بالإشعارات بيشتغل في نسخة الأندرويد بس. على الآيفون افتح التطبيق في ميعاد تمرينك.</div>')+(r.on?'<button class="sec" onclick="offRem()">🔕 ألغي التذكير</button><div class="hint">التذكير شغال الساعة '+('0'+r.h).slice(-2)+':'+('0'+r.m).slice(-2)+'</div>':'')+'</div>';
+ var r=S.set.rem;h+='<label>تذكير بميعاد التمرين (في أيام تمرينك)</label><div class="row2"><input id="r_t" type="time" value="'+('0'+r.h).slice(-2)+':'+('0'+r.m).slice(-2)+'"><button class="sec" onclick="setRem()">'+(r.on?'تحديث التذكير':'فعّل التذكير')+'</button></div>'+(r.on?'<button class="sec" onclick="offRem()">🔕 ألغي التذكير</button><div class="hint">التذكير شغال الساعة '+('0'+r.h).slice(-2)+':'+('0'+r.m).slice(-2)+' في: '+remDays()+'</div>':'')+remExtra()+'</div>';
  h+='<button class="sec" onclick="resetAll()">🗑 مسح كل البيانات</button><div class="hint">كل بياناتك محفوظة على موبايلك بس، والتطبيق شغال بدون نت (النت بس لفتح فيديوهات الشرح).</div>';return h}
 function readMe(){var p=S.p;var g=function(i){var e=$(i);return e?e.value:null};if($('f_name')){p.name=g('f_name');p.age=+g('f_age')||p.age;p.h=+g('f_h')||p.h;p.w=+g('f_w')||p.w;p.routine=g('f_routine');['chest','waist','hips','arm','thigh','neck'].forEach(function(k){var v=+g('m_'+k);if(v)p.m[k]=v;else delete p.m[k]})}}
 function setP(k,v){readMe();S.p[k]=v;save();render()}
@@ -126,7 +126,7 @@ function setTheme(t){readMe();S.set.theme=t;save();applyTheme();render()}
 function applyTheme(){document.body.className=S.set.theme=='light'?'light':''}
 function resetAll(){modal('<h3>متأكد؟</h3><p>هيتمسح كل حاجة (بياناتك والجدول والتسجيلات).</p><button class="big" onclick="doReset()">أيوه امسح</button><button class="sec" onclick="closeModal()">لا</button>')}
 function doReset(){localStorage.removeItem('gymapp1');S=load();applyTheme();if(window.Android&&Android.cancelReminder)Android.cancelReminder();closeModal();go('me')}
-function setRem(){readMe();var t=($('r_t').value||'17:00').split(':');S.set.rem={on:true,h:+t[0],m:+t[1]};save();pushRem();toast(window.Android?'اتفعّل التذكير ✅':'اتحفظ الميعاد (الإشعارات مش مدعومة على الآيفون)');render()}
+function setRem(){readMe();var t=($('r_t').value||'17:00').split(':');S.set.rem={on:true,h:+t[0],m:+t[1]};save();pushRem();toast(window.Android?'اتفعّل التذكير ✅ (اضغط جرب التذكير دلوقتي تتأكد)':'اتحفظ الميعاد ✅ ضيفه في تقويم الآيفون عشان يرن');render()}
 function offRem(){readMe();S.set.rem.on=false;save();if(window.Android&&Android.cancelReminder)Android.cancelReminder();render()}
 function pushRem(){var r=S.set.rem;if(!r.on||!window.Android||!Android.setReminder)return;var days=S.plan?S.plan.days.map(function(d){return d.wd+1}).join(','):S.p.days.map(function(d){return d+1}).join(',');Android.setReminder(r.h,r.m,days,'وقت التمرين 💪 '+(S.p.name||'يلا'))}
 /* PLAN */
@@ -205,4 +205,20 @@ function rLib(){var h='<h2>مكتبة التمارين</h2><div>';for(var m in M
  else{SPORTS[LIBM].d.forEach(function(d){h+='<div class="card ex"><div class="en"><b>'+d[0]+'</b><div class="sub">'+d[2]+'</div></div><div class="ab"><button onclick="vidQ(\''+d[1].replace(/'/g,'')+'\')">▶️</button></div></div>'})}
  h+='<div class="hint">زرار ▶️ بيفتح بحث يوتيوب عن شرح التمرين (محتاج نت).</div>';return h}
 function setLib(m){LIBM=m;render()}
-window.onload=function(){S=load();applyTheme();pushRem();go(S.plan?'plan':'me')};
+
+function remDays(){var ds=S.plan?S.plan.days.map(function(d){return d.wd}):S.p.days;return ds.map(function(d){return WDN[d]}).join('، ')}
+function pad2(n){return ('0'+n).slice(-2)}
+function remExtra(){var r=S.set.rem,h='';
+ if(window.Android){h+='<button class="sec" onclick="testRem()">🔔 جرب التذكير دلوقتي</button><div class="hint">لو الإشعار مجاش: افتح إعدادات الموبايل > التطبيقات > Weider gym > الإشعارات وشغلها، وخلي البطارية "غير مقيّدة".</div>'}
+ else{h+='<button class="sec" onclick="exportIcs()">📅 ضيف التذكير لتقويم الآيفون (بيرن في الميعاد)</button><div class="hint">الآيفون مبيسمحش للتطبيقات إنها ترن من غير نت وسيرفر. الحل الأضمن: اضغط الزرار، وسفاري هيفتحلك "إضافة للتقويم". اختار إضافة، والتقويم هيرنلك كل أسبوع في أيام تمرينك. وكمان لما تفتح التطبيق في ميعاد التمرين هيظهرلك تنبيه.</div>'}
+ return h}
+function testRem(){if(window.Android&&Android.testReminder)Android.testReminder();else toast('التجربة على الأندرويد بس')}
+var ICSD=['SU','MO','TU','WE','TH','FR','SA'];
+function exportIcs(){var r=S.set.rem;if(!r||!r.on){readMe();var t=($('r_t')&&$('r_t').value||'17:00').split(':');S.set.rem={on:true,h:+t[0],m:+t[1]};save();r=S.set.rem}
+ var ds=S.plan?S.plan.days.map(function(d){return d.wd}):S.p.days;var by=ds.map(function(d){return ICSD[d]}).join(',');
+ var n=new Date(),st=n.getFullYear()+pad2(n.getMonth()+1)+pad2(n.getDate())+'T'+pad2(r.h)+pad2(r.m)+'00';
+ var nm=S.p.name||'يلا';
+ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Weider gym//AR','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:weider-gym-reminder@weider','DTSTAMP:'+st,'DTSTART:'+st,'DURATION:PT1H','RRULE:FREQ=WEEKLY;BYDAY='+by,'SUMMARY:وقت التمرين 💪 '+nm,'DESCRIPTION:افتح تطبيق Weider gym','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:وقت التمرين 💪','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'];
+ var blob=new Blob([L.join('\r\n')],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='weider-gym-reminder.ics';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a)},500)}
+function remBanner(){try{var r=S.set&&S.set.rem;if(!r||!r.on||window.Android)return;var ds=S.plan?S.plan.days.map(function(d){return d.wd}):S.p.days,n=new Date();if(ds.indexOf(n.getDay())<0)return;if(n.getHours()*60+n.getMinutes()<r.h*60+r.m)return;var k='remb'+today();if(localStorage.getItem(k))return;var b=document.createElement('div');b.id='remb';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#d4202a;color:#fff;padding:14px;text-align:center;font-weight:bold;padding-top:calc(14px + env(safe-area-inset-top))';b.textContent='💪 النهارده يوم تمرينك والميعاد '+pad2(r.h)+':'+pad2(r.m)+'. اضغط هنا لما تبدأ';b.onclick=function(){localStorage.setItem(k,'1');b.remove()};document.body.appendChild(b)}catch(e){}}
+window.onload=function(){S=load();applyTheme();pushRem();go(S.plan?'plan':'me');remBanner()};document.addEventListener('visibilitychange',function(){if(!document.hidden)remBanner()});

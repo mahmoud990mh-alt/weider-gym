@@ -240,7 +240,7 @@ function pushOk(){try{return ('serviceWorker' in navigator)&&('PushManager' in w
 function pushOn(){return !!(S.set&&S.set.push&&S.set.push.sub)}
 function remDaysArr(){return (S.plan?S.plan.days.map(function(d){return d.wd}):S.p.days).slice()}
 function pubSub(){try{var p=S.set.push;if(!p||!p.sub||!PUSHURL)return;var r=S.set.rem;fetch(PUSHURL+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:p.sub.endpoint,keys:p.sub.keys,h:r.h,m:r.m,days:remDaysArr(),on:!!r.on,off:new Date().getTimezoneOffset(),name:S.p.name||''})}).catch(function(){})}catch(e){}}
-function enablePush(){if(!pushOk()){toast('المتصفح ده مش بيدعم الإشعارات');return}
+function enablePush(){if(!isIOS()){toast('الزرار ده مخصص لإشعارات الآيفون. على الأندرويد استخدم تطبيق الـAPK للتذكير.');return}if(!pushOk()){toast('المتصفح ده مش بيدعم الإشعارات');return}
  if(!isStandalone()){toast('ضيف التطبيق للشاشة الرئيسية الأول، وافتحه من الأيقونة، وبعدها فعّل الإشعارات');return}
  Notification.requestPermission().then(function(p){if(p!=='granted'){toast('لازم توافق على الإشعارات عشان التذكير يشتغل');return null}
   return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(ex){return ex||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(VAPIDPUB)})})}).then(function(sub){S.set.push={sub:sub.toJSON(),at:Date.now()};if(!S.set.rem||!S.set.rem.on){var t=(($('r_t')&&$('r_t').value)||'17:00').split(':');S.set.rem={on:true,h:+t[0],m:+t[1]}}save();pubSub();toast('اتفعّل التذكير على الآيفون ✅');render()})}).catch(function(e){toast('مش عارف أفعّل الإشعارات: '+((e&&e.message)||''))})}
@@ -344,7 +344,7 @@ function askImport(t){var o;try{o=JSON.parse(t)}catch(e){toast('الملف ده 
 function doImport(){if(!BKP)return;try{var cur=localStorage.getItem('gymapp1');if(cur)localStorage.setItem('gymapp1_prev',cur);localStorage.setItem('gymapp1',JSON.stringify(BKP));S=load();applyTheme();closeModal();pushRem();go('me');toast('اتسترجعت البيانات ✅')}catch(e){toast('حصل خطأ في الاسترجاع')}BKP=null}
 
 /* ===== update notice ===== */
-var APPV=21,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.7.4',UPDM=0;
+var APPV=22,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.7.5',UPDM=0;
 var VAPIDPUB='BKqbnEf1_HEf_wApJLP5YO9iFCcHcGJANqBpKvzrSkJzK4T7JvOZfWpcfgr0L6UPxPebf4OUgT_CjY5wANe_4qE',PUSHURL='https://weider-push.mahmoud990mh.workers.dev';
 function chkUpd(m){if(m)UPDM=1;
  if(window.Android&&Android.checkUpdate){try{Android.checkUpdate();return}catch(e){}}

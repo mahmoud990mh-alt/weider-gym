@@ -253,7 +253,8 @@ function remExtra(){var r=S.set.rem,h='';
  else{
   if(pushOk()){var po=pushOn();
    h+='<div class="card" style="margin:10px 0 4px;padding:10px"><b style="font-size:14px">🔔 إشعار على الآيفون</b><div class="hint">'+(po?'الإشعارات مفعّلة على الجهاز ده ✅ هتوصلك رسالة في ميعاد التمرين حتى لو التطبيق مقفول.':'فعّل الإشعارات وهتوصلك رسالة في ميعاد التمرين حتى لو التطبيق مقفول.')+'</div>'+(po?'<button class="sec" onclick="testPush()">جرب الإشعار دلوقتي</button><button class="sec" onclick="disablePush()">🔕 ألغي إشعارات الآيفون</button>':'<button class="big" onclick="enablePush()">🔔 فعّل الإشعارات على الآيفون</button>')+(isIOS()?'<div class="hint">عشان الإشعارات تشتغل على الآيفون لازم: iOS 16.4 أو أحدث، والتطبيق مضاف للشاشة الرئيسية، وتفتحه من الأيقونة (مش من سفاري)، وتوافق على الإشعارات لما يسألك.</div>':'')+'</div>'}
-  h+='<button class="sec" onclick="exportIcs()">📅 ضيف التذكير لتقويم الآيفون (بيرن في الميعاد)</button><div class="hint">الآيفون مبيسمحش للتطبيقات إنها ترن من غير نت وسيرفر. الحل الأضمن: اضغط الزرار، وسفاري هيفتحلك "إضافة للتقويم". اختار إضافة، والتقويم هيرنلك كل أسبوع في أيام تمرينك. وكمان لما تفتح التطبيق في ميعاد التمرين هيظهرلك تنبيه.</div>'}
+  h+='<button class="sec" onclick="exportIcs()">📅 ضيف التذكير لتقويم الآيفون (بيرن في الميعاد)</button><div class="hint">الآيفون مبيسمحش للتطبيقات إنها ترن من غير نت وسيرفر. الحل الأضمن: اضغط الزرار، وسفاري هيفتحلك "إضافة للتقويم". اختار إضافة، والتقويم هيرنلك كل أسبوع في أيام تمرينك. وكمان لما تفتح التطبيق في ميعاد التمرين هيظهرلك تنبيه.</div>';
+  if(isIOS())h+='<div class="hint"><b>إيه الفرق بين الزرارين؟</b><br>🔔 "فعّل الإشعارات": لـ iOS 16.4 وأحدث، وبيشتغل معاه تمام.<br>📅 "ضيف التذكير للتقويم": للآيفون اللي iOS بتاعه أقدم من 16.4 ومبيدعمش الإشعارات.</div>'}
  if(!window.Android&&(r.on||S.set.remOff))h+='<div class="hint">'+(r.on?'':'ℹ️ انت ضغطت "ألغي التذكير" قبل كده، فالتذكير جوه التطبيق متوقف. اضغط "فعّل التذكير" عشان يشتغل تاني. ')+'<b>عشان تمسح التنبيه من تقويم الآيفون:</b> افتح تطبيق "التقويم"، اضغط على حدث "وقت التمرين"، اضغط "حذف الحدث"، واختار "حذف كل الأحداث القادمة".</div>';
  return h}
 function testRem(){if(window.Android&&Android.testReminder)Android.testReminder();else toast('التجربة على الأندرويد بس')}
@@ -344,7 +345,7 @@ function askImport(t){var o;try{o=JSON.parse(t)}catch(e){toast('الملف ده 
 function doImport(){if(!BKP)return;try{var cur=localStorage.getItem('gymapp1');if(cur)localStorage.setItem('gymapp1_prev',cur);localStorage.setItem('gymapp1',JSON.stringify(BKP));S=load();applyTheme();closeModal();pushRem();go('me');toast('اتسترجعت البيانات ✅')}catch(e){toast('حصل خطأ في الاسترجاع')}BKP=null}
 
 /* ===== update notice ===== */
-var APPV=22,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.7.5',UPDM=0;
+var APPV=23,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.7.6',UPDM=0;
 var VAPIDPUB='BKqbnEf1_HEf_wApJLP5YO9iFCcHcGJANqBpKvzrSkJzK4T7JvOZfWpcfgr0L6UPxPebf4OUgT_CjY5wANe_4qE',PUSHURL='https://weider-push.mahmoud990mh.workers.dev';
 function chkUpd(m){if(m)UPDM=1;
  if(window.Android&&Android.checkUpdate){try{Android.checkUpdate();return}catch(e){}}

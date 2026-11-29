@@ -234,6 +234,7 @@ function setLib(m){LIBM=m;render()}
 function remDays(){var ds=S.plan?S.plan.days.map(function(d){return d.wd}):S.p.days;return ds.map(function(d){return WDN[d]}).join('، ')}
 function pad2(n){return ('0'+n).slice(-2)}
 function b64ToU8(s){var p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
+function isIOS(){try{return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}catch(e){return false}}
 function isStandalone(){try{return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}}
 function pushOk(){try{return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window)}catch(e){return false}}
 function pushOn(){return !!(S.set&&S.set.push&&S.set.push.sub)}
@@ -251,7 +252,7 @@ function remExtra(){var r=S.set.rem,h='';
  if(window.Android){h+='<button class="sec" onclick="testRem()">🔔 جرب التذكير دلوقتي</button><div class="hint">لو الإشعار مجاش: افتح إعدادات الموبايل > التطبيقات > Weider gym > الإشعارات وشغلها، وخلي البطارية "غير مقيّدة".</div>'}
  else{
   if(pushOk()){var po=pushOn();
-   h+='<div class="card" style="margin:10px 0 4px;padding:10px"><b style="font-size:14px">🔔 إشعار على الآيفون</b><div class="hint">'+(po?'الإشعارات مفعّلة على الجهاز ده ✅ هتوصلك رسالة في ميعاد التمرين حتى لو التطبيق مقفول.':'فعّل الإشعارات وهتوصلك رسالة في ميعاد التمرين حتى لو التطبيق مقفول.')+'</div>'+(po?'<button class="sec" onclick="testPush()">جرب الإشعار دلوقتي</button><button class="sec" onclick="disablePush()">🔕 ألغي إشعارات الآيفون</button>':'<button class="big" onclick="enablePush()">🔔 فعّل الإشعارات على الآيفون</button>')+'<div class="hint">محتاج iOS 16.4 أو أحدث، والتطبيق مضاف للشاشة الرئيسية.</div></div>'}
+   h+='<div class="card" style="margin:10px 0 4px;padding:10px"><b style="font-size:14px">🔔 إشعار على الآيفون</b><div class="hint">'+(po?'الإشعارات مفعّلة على الجهاز ده ✅ هتوصلك رسالة في ميعاد التمرين حتى لو التطبيق مقفول.':'فعّل الإشعارات وهتوصلك رسالة في ميعاد التمرين حتى لو التطبيق مقفول.')+'</div>'+(po?'<button class="sec" onclick="testPush()">جرب الإشعار دلوقتي</button><button class="sec" onclick="disablePush()">🔕 ألغي إشعارات الآيفون</button>':'<button class="big" onclick="enablePush()">🔔 فعّل الإشعارات على الآيفون</button>')+(isIOS()?'<div class="hint">عشان الإشعارات تشتغل على الآيفون لازم: iOS 16.4 أو أحدث، والتطبيق مضاف للشاشة الرئيسية، وتفتحه من الأيقونة (مش من سفاري)، وتوافق على الإشعارات لما يسألك.</div>':'')+'</div>'}
   h+='<button class="sec" onclick="exportIcs()">📅 ضيف التذكير لتقويم الآيفون (بيرن في الميعاد)</button><div class="hint">الآيفون مبيسمحش للتطبيقات إنها ترن من غير نت وسيرفر. الحل الأضمن: اضغط الزرار، وسفاري هيفتحلك "إضافة للتقويم". اختار إضافة، والتقويم هيرنلك كل أسبوع في أيام تمرينك. وكمان لما تفتح التطبيق في ميعاد التمرين هيظهرلك تنبيه.</div>'}
  if(!window.Android&&(r.on||S.set.remOff))h+='<div class="hint">'+(r.on?'':'✅ التذكير جوه التطبيق اتلغى. ')+'<b>عشان تمسح التنبيه من تقويم الآيفون:</b> افتح تطبيق "التقويم"، اضغط على حدث "وقت التمرين"، اضغط "حذف الحدث"، واختار "حذف كل الأحداث القادمة".</div>';
  return h}
@@ -341,7 +342,7 @@ function askImport(t){var o;try{o=JSON.parse(t)}catch(e){toast('الملف ده 
 function doImport(){if(!BKP)return;try{var cur=localStorage.getItem('gymapp1');if(cur)localStorage.setItem('gymapp1_prev',cur);localStorage.setItem('gymapp1',JSON.stringify(BKP));S=load();applyTheme();closeModal();pushRem();go('me');toast('اتسترجعت البيانات ✅')}catch(e){toast('حصل خطأ في الاسترجاع')}BKP=null}
 
 /* ===== update notice ===== */
-var APPV=18,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.7.1',UPDM=0;
+var APPV=19,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.7.2',UPDM=0;
 var VAPIDPUB='BKqbnEf1_HEf_wApJLP5YO9iFCcHcGJANqBpKvzrSkJzK4T7JvOZfWpcfgr0L6UPxPebf4OUgT_CjY5wANe_4qE',PUSHURL='https://weider-push.mahmoud990mh.workers.dev';
 function chkUpd(m){if(m)UPDM=1;
  if(window.Android&&Android.checkUpdate){try{Android.checkUpdate();return}catch(e){}}

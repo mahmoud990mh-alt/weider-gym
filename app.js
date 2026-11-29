@@ -254,15 +254,17 @@ function remExtra(){var r=S.set.rem,h='';
   if(pushOk()){var po=pushOn();
    h+='<div class="card" style="margin:10px 0 4px;padding:10px"><b style="font-size:14px">🔔 إشعار على الآيفون</b><div class="hint">'+(po?'الإشعارات مفعّلة على الجهاز ده ✅ هتوصلك رسالة في ميعاد التمرين حتى لو التطبيق مقفول.':'فعّل الإشعارات وهتوصلك رسالة في ميعاد التمرين حتى لو التطبيق مقفول.')+'</div>'+(po?'<button class="sec" onclick="testPush()">جرب الإشعار دلوقتي</button><button class="sec" onclick="disablePush()">🔕 ألغي إشعارات الآيفون</button>':'<button class="big" onclick="enablePush()">🔔 فعّل الإشعارات على الآيفون</button>')+(isIOS()?'<div class="hint">عشان الإشعارات تشتغل على الآيفون لازم: iOS 16.4 أو أحدث، والتطبيق مضاف للشاشة الرئيسية، وتفتحه من الأيقونة (مش من سفاري)، وتوافق على الإشعارات لما يسألك.</div>':'')+'</div>'}
   h+='<button class="sec" onclick="exportIcs()">📅 ضيف التذكير لتقويم الآيفون (بيرن في الميعاد)</button><div class="hint">الآيفون مبيسمحش للتطبيقات إنها ترن من غير نت وسيرفر. الحل الأضمن: اضغط الزرار، وسفاري هيفتحلك "إضافة للتقويم". اختار إضافة، والتقويم هيرنلك كل أسبوع في أيام تمرينك. وكمان لما تفتح التطبيق في ميعاد التمرين هيظهرلك تنبيه.</div>'}
- if(!window.Android&&(r.on||S.set.remOff))h+='<div class="hint">'+(r.on?'':'✅ التذكير جوه التطبيق اتلغى. ')+'<b>عشان تمسح التنبيه من تقويم الآيفون:</b> افتح تطبيق "التقويم"، اضغط على حدث "وقت التمرين"، اضغط "حذف الحدث"، واختار "حذف كل الأحداث القادمة".</div>';
+ if(!window.Android&&(r.on||S.set.remOff))h+='<div class="hint">'+(r.on?'':'ℹ️ انت ضغطت "ألغي التذكير" قبل كده، فالتذكير جوه التطبيق متوقف. اضغط "فعّل التذكير" عشان يشتغل تاني. ')+'<b>عشان تمسح التنبيه من تقويم الآيفون:</b> افتح تطبيق "التقويم"، اضغط على حدث "وقت التمرين"، اضغط "حذف الحدث"، واختار "حذف كل الأحداث القادمة".</div>';
  return h}
 function testRem(){if(window.Android&&Android.testReminder)Android.testReminder();else toast('التجربة على الأندرويد بس')}
 var ICSD=['SU','MO','TU','WE','TH','FR','SA'];
 function exportIcs(){var r=S.set.rem;if(!r||!r.on){readMe();var t=($('r_t')&&$('r_t').value||'17:00').split(':');S.set.rem={on:true,h:+t[0],m:+t[1]};save();r=S.set.rem}
- var ds=S.plan?S.plan.days.map(function(d){return d.wd}):S.p.days;var by=ds.map(function(d){return ICSD[d]}).join(',');
- var n=new Date(),st=n.getFullYear()+pad2(n.getMonth()+1)+pad2(n.getDate())+'T'+pad2(r.h)+pad2(r.m)+'00';
- var nm=S.p.name||'يلا';
- var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Weider gym//AR','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:weider-gym-reminder@weider','DTSTAMP:'+st,'DTSTART:'+st,'DURATION:PT1H','RRULE:FREQ=WEEKLY;BYDAY='+by,'SUMMARY:وقت التمرين 💪 '+nm,'DESCRIPTION:افتح تطبيق Weider gym','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:وقت التمرين 💪','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'];
+ var ds=S.plan?S.plan.days.map(function(d){return d.wd}):S.p.days;ds=ds.filter(function(d,i){return ds.indexOf(d)===i});if(!ds.length){toast('اختار أيام التمرين الأول');return}var by=ds.map(function(d){return ICSD[d]}).join(',');
+ var n=new Date(),f=new Date(n.getFullYear(),n.getMonth(),n.getDate());for(var k=0;k<7&&ds.indexOf(f.getDay())<0;k++)f.setDate(f.getDate()+1);
+ var st=f.getFullYear()+pad2(f.getMonth()+1)+pad2(f.getDate())+'T'+pad2(r.h)+pad2(r.m)+'00';
+ var u0=new Date(),ds0=u0.getUTCFullYear()+pad2(u0.getUTCMonth()+1)+pad2(u0.getUTCDate())+'T'+pad2(u0.getUTCHours())+pad2(u0.getUTCMinutes())+pad2(u0.getUTCSeconds())+'Z';
+ var nm=(S.p.name||'يلا').replace(/[\\;,\r\n]/g,' ');
+ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Weider gym//AR','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:weider-gym-reminder@weider','DTSTAMP:'+ds0,'DTSTART:'+st,'DURATION:PT1H','RRULE:FREQ=WEEKLY;BYDAY='+by,'SUMMARY:وقت التمرين 💪 '+nm,'DESCRIPTION:افتح تطبيق Weider gym','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:وقت التمرين 💪','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'];
  var blob=new Blob([L.join('\r\n')],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='weider-gym-reminder.ics';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a)},500)}
 function remBanner(){try{var r=S.set&&S.set.rem;if(!r||!r.on||window.Android)return;var ds=S.plan?S.plan.days.map(function(d){return d.wd}):S.p.days,n=new Date();if(ds.indexOf(n.getDay())<0)return;if(n.getHours()*60+n.getMinutes()<r.h*60+r.m)return;var k='remb'+today();if(localStorage.getItem(k))return;var b=document.createElement('div');b.id='remb';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#d4202a;color:#fff;padding:14px;text-align:center;font-weight:bold;padding-top:calc(14px + env(safe-area-inset-top))';b.textContent='💪 النهارده يوم تمرينك والميعاد '+pad2(r.h)+':'+pad2(r.m)+'. اضغط هنا لما تبدأ';var cb=document.createElement('button');cb.textContent='🔕 ألغي التذكير';cb.style.cssText='display:block;margin:10px auto 0;padding:8px 16px;border:2px solid #fff;border-radius:10px;background:transparent;color:#fff;font:bold 15px sans-serif';cb.onclick=function(ev){ev.stopPropagation();offRem()};b.appendChild(cb);b.onclick=function(){localStorage.setItem(k,'1');b.remove()};document.body.appendChild(b)}catch(e){}}
 
@@ -342,7 +344,7 @@ function askImport(t){var o;try{o=JSON.parse(t)}catch(e){toast('الملف ده 
 function doImport(){if(!BKP)return;try{var cur=localStorage.getItem('gymapp1');if(cur)localStorage.setItem('gymapp1_prev',cur);localStorage.setItem('gymapp1',JSON.stringify(BKP));S=load();applyTheme();closeModal();pushRem();go('me');toast('اتسترجعت البيانات ✅')}catch(e){toast('حصل خطأ في الاسترجاع')}BKP=null}
 
 /* ===== update notice ===== */
-var APPV=20,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.7.3',UPDM=0;
+var APPV=21,VURL='https://mahmoud990mh-alt.github.io/weider-gym/version.json',APPN='1.7.4',UPDM=0;
 var VAPIDPUB='BKqbnEf1_HEf_wApJLP5YO9iFCcHcGJANqBpKvzrSkJzK4T7JvOZfWpcfgr0L6UPxPebf4OUgT_CjY5wANe_4qE',PUSHURL='https://weider-push.mahmoud990mh.workers.dev';
 function chkUpd(m){if(m)UPDM=1;
  if(window.Android&&Android.checkUpdate){try{Android.checkUpdate();return}catch(e){}}
